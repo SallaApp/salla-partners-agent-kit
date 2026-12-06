@@ -10,6 +10,23 @@ versions the **skill content as a whole** — the `version` field in `package.js
 `gemini-extension.json` moves together (the structural validator enforces this).
 `.claude-plugin/marketplace.json` carries no version field and is not bumped.
 
+## [Unreleased]
+
+### Added
+
+- **Affiliate marketing is a third product, next to apps and Twilight themes.** The new
+  `salla-affiliate-marketing` skill drives the Partners MCP `salla_affiliate_*` tools: the
+  marketer's profile and headline earnings (`salla_affiliate_profile`), links and their orders
+  (`salla_affiliate_links`, `salla_affiliate_orders`), the marketplace of programs and stores to
+  promote (`salla_affiliate_marketplace`), creating a program link or a personal sub-link
+  (`salla_affiliate_link_create`, confirmed with the partner first) and notifications. The tools
+  are listed only for accounts with affiliate access. `references/affiliate-api-notes.md` maps
+  each action to its endpoint, filter values and errors.
+- Routing picks the product from three: `AGENTS.md`, the `salla-app-expert` skill and agent, the
+  SessionStart context, the prompt nudge (`salla_affiliate_*` and affiliate phrases such as
+  "affiliate link" or "affiliate earnings", unless the prompt names an app artifact) and the
+  PreToolUse map (`salla_affiliate_*` → `salla-affiliate-marketing`). Hermes lists the skill.
+
 ## [1.0.28] — 2026-12-06
 
 ### Changed

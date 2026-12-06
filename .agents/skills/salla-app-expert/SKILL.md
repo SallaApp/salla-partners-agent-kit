@@ -7,7 +7,9 @@ description: >
   Salla skill applies. Dispatches intent to the right skill and maps each Salla
   Partners MCP tool to its capability. For a specific subsystem (OAuth, webhooks,
   settings, billing, publishing…), go straight to its skill. Twilight themes (a
-  separate product) → salla-theme-builder.
+  separate product) → salla-theme-builder. Affiliate marketing — the partner's own
+  earnings, affiliate links, referral orders (a separate product) →
+  salla-affiliate-marketing.
 ---
 
 # Salla App Expert — Master Router
@@ -22,7 +24,7 @@ platform knowledge itself — it routes you to the skill that does, at the right
 
 ## First, pick the product
 
-Salla partners build two different things:
+Salla partners work with three different things:
 
 - **Salla app** — reacts to store events: auth mode, webhooks / App Functions / snippets, App
   Settings, embedded UI, billing, the App Store listing (`app_publish`). → everything below.
@@ -30,11 +32,15 @@ Salla partners build two different things:
   **not an app**: no OAuth, no install webhooks, no App Settings, and it is published from the
   Partners Portal, never with `app_publish`. → [salla-theme-builder](../salla-theme-builder/SKILL.md)
   directly; the architecture decisions and app routes below don't apply.
+- **Affiliate marketing** — the partner acting as a **marketer**: earnings, commissions, affiliate
+  links and referral orders, finding a program to promote (`salla_affiliate_*`). It is **not an
+  app** and not a theme. → [salla-affiliate-marketing](../salla-affiliate-marketing/SKILL.md)
+  directly; the architecture decisions and app routes below don't apply.
 
 An app listing's "App Theme" / "App Impact" category is app publication, not a Twilight theme →
 [salla-publication-consistency](../salla-publication-consistency/SKILL.md).
 
-**Gate:** "Which product is this — a Salla app or a Twilight theme?" Answer it before the
+**Gate:** "Which product is this — a Salla app, a Twilight theme, or affiliate marketing?" Answer it before the
 architecture decisions below.
 
 ## Architecture-first (decide before writing any code)
@@ -145,6 +151,7 @@ of hand-writing Portal clicks or HTTP calls. Each is one tool driven by an `acti
 | Onboarding steps                      | `salla_onboarding_steps` · `list` `create` `update` `delete` `sort`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | App settings & features               | `salla_settings` · `define_form` `set_validation_url` `list_features` `set_features`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | Twilight themes                       | `salla_themes` · reads `list` `get` `github_config` `categories` `components` `component_get` `settings` `screenshots` `publishing` `preview_stores` `sample_stores`; writes `create` `update_details` `screenshot_set` `screenshot_delete` `component_create` `component_update` `component_delete` `settings_update` `publish` `publish_withdraw` `set_status` `preview_store_set` `preview_store_delete` `default_preview_store` `sample_store_set` `sample_store_delete` — create needs a GitHub App installation; component and settings writes commit to the theme repo; see [salla-theme-builder](../salla-theme-builder/SKILL.md)                                                                                                                                                                                                                                                                                    |
+| Affiliate marketing                   | `salla_affiliate_profile` · `get` `stats`; `salla_affiliate_links` · `list` `get` `orders` `filters`; `salla_affiliate_orders` · `list`; `salla_affiliate_marketplace` · `programs` `program` `program_filters` `stores` `store` `store_programs`; `salla_affiliate_link_create` · `link` `sub_link` (real links — confirm first); `salla_affiliate_notifications` · `list` `mark_read` — listed only for accounts with affiliate access; see [salla-affiliate-marketing](../salla-affiliate-marketing/SKILL.md)                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Shipping zones & settings             | `salla_shipping` · `get_zones` `set_zones` `set_settings`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | App Functions                         | `salla_functions` · `list_triggers` / `get` / `save` (upsert) / `delete` — save is live on demo stores, publish for production; operator-gated — see [salla-app-functions](../salla-app-functions/SKILL.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | File upload (logos)                   | `salla_upload`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -163,6 +170,7 @@ The routed skills drive these tools step by step — follow the skill, not the r
 | "A theme is an app, so the app flow applies." (First, pick the product)          | A Twilight theme is a GitHub repository of templates: no OAuth, no install webhooks, no App Settings. Planning auth mode or webhooks for it is wasted work — route to `salla-theme-builder`. |
 | "The theme is ready — publish it with `app_publish`." (First, pick the product)  | `app_publish` is the App Store listing flow for apps. A theme is published from the Partners Portal.                                                                                         |
 | "The partner said 'App Theme', so this is theme work." (First, pick the product) | "App Theme" / "App Impact" is an app listing's category → `salla-publication-consistency`. A Twilight theme is a different product.                                                          |
+| "Affiliate earnings or links — that's app billing." (First, pick the product)    | The partner is acting as a marketer on their own account. App billing, auth mode and webhooks don't apply — route to `salla-affiliate-marketing`.                                            |
 
 ## Resources
 

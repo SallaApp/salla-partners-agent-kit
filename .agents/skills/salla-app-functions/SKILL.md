@@ -32,7 +32,8 @@ each in its own skill, and clear every gate before moving on.
 - **Settings-aware** — the merchant's settings arrive in `context.settings`; no extra fetch.
 - **Pre-authenticated** — call the Salla Admin API straight from the handler with **no
   `Authorization` header** (no token storage/refresh; token handling is Salla's, not yours →
-  **salla-app-auth**). Mechanics live in **salla-app-functions-handler**; for the call itself
+  **salla-app-auth**). Those calls are not checked against the app's trusted IPs; calls with
+  the app's OAuth access token are (Access policy in **salla-app-auth**). Mechanics live in **salla-app-functions-handler**; for the call itself
   — base URL, endpoints, scopes, bounded fetch, error shapes — see **salla-api-core**.
 - **Synchronous and actionable** — a sync action (e.g. `shipment.creating`) runs **before**
   the operation and your return value shapes or blocks it; a webhook only reacts after.

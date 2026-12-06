@@ -111,7 +111,7 @@ Make each of these three decisions explicitly, up front, and state your choice. 
    must be idempotent — events redeliver.
 
 5. **Gate before publish.** Before submitting: logo + 4–6 screenshots uploaded as image
-   IDs, scopes set, plans/addons in the publish payload, and the type-specific blockers
+   IDs for a public listing (a private app needs neither), scopes set, plans/addons in the publish payload, and the type-specific blockers
    cleared (communication: supported features declared; shipping: Salla-assigned
    Shipping Company ID).
 

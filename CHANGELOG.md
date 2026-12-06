@@ -27,6 +27,28 @@ versions the **skill content as a whole** — the `version` field in `package.js
   "affiliate link" or "affiliate earnings", unless the prompt names an app artifact) and the
   PreToolUse map (`salla_affiliate_*` → `salla-affiliate-marketing`). Hermes lists the skill.
 
+## [1.0.28] — 2026-12-06
+
+### Changed
+
+- **App Functions are one per trigger.** An app can have several functions, one for each
+  trigger it uses; `get`, `save` and `delete` take the app and the trigger, and `save` replaces
+  only that trigger's function. `salla-app-functions-release` states it that way.
+- **Private apps need no category and no logo.** At create and private publish both are
+  optional (recommended if the app may later be listed); `sub_category_id` is required for
+  public and shipping apps only. `salla-app-builder`, its private apps reference,
+  `salla-app-expert`, the expert agent, `/audit` and the getting-started example say so.
+- **Private app publish and install requests match the product rules.** A KYC-verified
+  merchant partner can create unlimited free private apps; the app is approved automatically
+  when the linked store is KYC-verified, otherwise it goes to review; the merchant then accepts
+  the install request in the Salla dashboard, and free install requests need the store on Plus,
+  Pro or Special.
+- **Trusted IP guidance says which calls are checked.** App Functions' own Admin API calls are
+  not checked against the app's trusted IPs; calls made with the app's OAuth access token are,
+  so every server that calls the API with that token must be listed. Stated in
+  `salla-app-auth`, `salla-app-functions`, `salla-publication-consistency`, `salla-app-builder`,
+  `salla-app-expert` and the private apps reference.
+
 ## [1.0.27] — 2026-11-19
 
 ### Changed

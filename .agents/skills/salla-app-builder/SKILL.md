@@ -84,17 +84,21 @@ Use the answers to tailor Steps 1, 4–7.
 
 ## Step 1 — Create the App
 
-1. **Resolve the category.** Call `salla_reference` with `action: "categories"` and the
+1. **Resolve the category** (required for public `app` / `shipping`; optional for
+   `type: private`, still recommended if the app may later be listed). Call
+   `salla_reference` with `action: "categories"` and the
    `type` (`"app"` or `"shipping"`) to get `sub_categories` — pick **create**'s
-   `sub_category_id` from there (a non-matching sub-category is rejected). Private apps use
-   `type: "app"` here — `"private"` is **not** a valid `salla_reference` category type. For
+   `sub_category_id` from there (a non-matching sub-category is rejected). A private app
+   that takes a category uses `type: "app"` here — `"private"` is **not** a valid
+   `salla_reference` category type. For
    `app` / `shipping`, `sub_category_id` is required at create (for `app` the choices are
    POS, OMS, Subscription, Cross-sell/Upsell, Manage Store, AI, Others). That same call also
    returns `main_categories`/`categories` — don't reach for them yet, they're a separate,
    type-independent "App Theme"/"App Impact" list for **publish**'s `main_category_id`/
    `categories`, not this step →
    [salla-publication-consistency](../salla-publication-consistency/references/step-basic-information.md).
-2. **Upload the logo.** Call `salla_upload` with a public image `source_url`. The logo
+2. **Upload the logo** (required for public apps; optional for `type: private`, still
+   recommended if the app may later be listed). Call `salla_upload` with a public image `source_url`. The logo
    must be a **square (1:1) image, ≥ 250×250 px** — ensure the source image satisfies
    that **before** uploading. The result returns only `{id, url}` (no dimensions are
    echoed), so use the returned `id`. If there's no logo at creation and an
@@ -113,8 +117,8 @@ Use the answers to tailor Steps 1, 4–7.
 | `short_description` (+`_ar`) | 50–200 chars each — bilingual like `name`                                                                                                                                                                                                                                                                                                                                                            |
 | `app_url`                    | The app's live URL — read it from the deployed Vercel project (Grounding rule 1), not a guessed `*.vercel.app`. This is the **source** domain; if it later changes, update it here too (Step 1 gate / domain-consistency checklist).                                                                                                                                                                 |
 | `email`                      | support email                                                                                                                                                                                                                                                                                                                                                                                        |
-| `logo`                       | file `id` from `salla_upload`                                                                                                                                                                                                                                                                                                                                                                        |
-| `sub_category_id`            | required when `type` is `app` / `shipping`                                                                                                                                                                                                                                                                                                                                                           |
+| `logo`                       | file `id` from `salla_upload` — required for public apps; optional for `private`                                                                                                                                                                                                                                                                                                                     |
+| `sub_category_id`            | required when `type` is `app` / `shipping` (not for `private`)                                                                                                                                                                                                                                                                                                                                       |
 | `is_paid`                    | required for a **private** app — pass `private_app_is_paid` from step 3a.                                                                                                                                                                                                                                                                                                                            |
 
 **3a. Private app only:** before `create`, call `salla_private_apps action=status` with no
@@ -185,7 +189,11 @@ app's valid scope slugs and current selection:
    - `webhook_security_strategy` — `"signature"` (recommended) or `"token"`
    - `trusted_ips`, `trusted_asn` + `allowed_countries` (together — see **salla-app-auth**,
      Access policy), `webhook_headers`. Set at least one IP or network: the app's first
-     publication needs it.
+     publication needs it. App Functions' own Admin API calls (Salla adds the token) are not
+     checked against the app's trusted IPs, so an app that only uses App Functions can set
+     any trusted IP it controls; calls made with the app's OAuth access token (from
+     `app.store.authorize`) are checked, so list the IP or network of every server that
+     calls the API with that token.
 
    Partial failures come back under `_partial` — re-apply only the failed pieces.
 
@@ -349,7 +357,8 @@ Integrates a carrier or fulfillment provider:
 
 - **If `type` is `private`** (installed only by specific merchant(s) via a store
   request) → **`salla_private_apps`**: `status` → `publish` (`confirm: true`, only after the
-  partner confirms — a merchant partner's app usually goes live at once) → `create_request`
+  partner confirms — approved automatically when the merchant partner's linked store is
+  KYC-verified, otherwise it goes to review) → `create_request`
   per store. There is **no onboarding, no public listing, and no readiness sections** — skip
   the `app_publish` flow below entirely. Full flow → [references/private-apps.md](references/private-apps.md).
 - **Else (a public app — App Store, any merchant can discover/install)** → the **stepwise

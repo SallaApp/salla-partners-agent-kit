@@ -55,13 +55,13 @@ Keep an existing image by leaving its stored `{ id, url }` in place when you `se
 This is the shared recipe every listing/publication image field points to. It covers **all**
 the App-Store image fields across the builder, the publication, and the embedded app:
 
-| Image field      | Set via                            | Required?               | Dimensions / limit                                  |
-| ---------------- | ---------------------------------- | ----------------------- | --------------------------------------------------- |
-| `logo` (icon)    | `app_page_builder` App Information | Required                | 1:1, ≥ 250×250 px; JPG/JPEG/PNG                     |
-| `screenshots`    | `app_page_builder` App Information | Required, **≥ 3**       | 263×350 px each; multiple                           |
-| benefit images   | `app_page_builder` App Features    | Required, **exactly 3** | per the `benefits.image` field (confirm via `show`) |
-| `banner`         | `app_publish` features section     | Optional                | image file (no enforced dimensions)                 |
-| `embedded_image` | `app_publish` features section     | Embedded apps only      | min 710×260 px (recommended 1420×520), max 512 KB   |
+| Image field      | Set via                            | Required?                 | Dimensions / limit                                  |
+| ---------------- | ---------------------------------- | ------------------------- | --------------------------------------------------- |
+| `logo` (icon)    | `app_page_builder` App Information | Required (public listing) | 1:1, ≥ 250×250 px; JPG/JPEG/PNG                     |
+| `screenshots`    | `app_page_builder` App Information | Required, **≥ 3**         | 263×350 px each; multiple                           |
+| benefit images   | `app_page_builder` App Features    | Required, **exactly 3**   | per the `benefits.image` field (confirm via `show`) |
+| `banner`         | `app_publish` features section     | Optional                  | image file (no enforced dimensions)                 |
+| `embedded_image` | `app_publish` features section     | Embedded apps only        | min 710×260 px (recommended 1420×520), max 512 KB   |
 
 > Dimensions and counts above (logo 1:1 ≥250×250, ≥3 screenshots, exactly 3 benefits) are
 > **enforced server-side on save** — `action=set` returns `error.fields` if they're off. Confirm

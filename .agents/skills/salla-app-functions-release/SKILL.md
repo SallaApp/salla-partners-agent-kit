@@ -15,8 +15,9 @@ Save only after a clean validate pass (**salla-app-functions-validate**).
 
 ## Save (create or update)
 
-An app has **one function, keyed by its trigger**, so `get` / `save` / `delete` take `app_id`
-**and** `trigger`. `save` is an **upsert** for that trigger's function.
+An app can have one function **per trigger** (several functions, one for each trigger it
+uses), so `get` / `save` / `delete` take `app_id` **and** `trigger`. `save` is an **upsert**
+that replaces only that trigger's function.
 
 - **Save:** `salla_functions action=save`, `app_id`, `trigger`, `content` (the whole function
   as a string), `name`. Keep the template's first line exactly. Returns a deploy `job` and
@@ -55,7 +56,8 @@ submits it; for a private app the agent publishes it after the partner confirms.
   the draft and click submit one-click. The agent **never** admin-submits — full stepwise flow
   (`open` → `set` each section → `validate`) is owned by **salla-publication-consistency**.
 - **Private app:** publish with `salla_private_apps action=publish` (`confirm: true`, only
-  after the partner confirms — a merchant partner's app usually goes live at once; no
+  after the partner confirms — approved automatically when the merchant partner's linked
+  store is KYC-verified, otherwise it goes to review; no
   onboarding or listing) → [salla-app-builder → private apps](../salla-app-builder/references/private-apps.md).
 
 **Pre-publish security check.** **Before** anything is submitted or published, scan the saved `content`
@@ -82,8 +84,8 @@ publication (private)?"
 
 ## Red Flags
 
-| Tempting thought                                        | Why it's wrong                                                                                                                          |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| "Preview passed, so I'll publish the private app."      | Only after the partner's explicit confirmation and a clean security scan — a merchant partner's private app usually goes live at once.  |
-| "`save` succeeded, so merchants have the new function." | Saved code reaches real stores only after the app is published (public: partner submits; private: `salla_private_apps action=publish`). |
-| "I'll submit the public publication myself."            | The agent validates the draft; the partner submits it one-click in the Portal or explicitly confirms `send_publish_request`.            |
+| Tempting thought                                        | Why it's wrong                                                                                                                                |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Preview passed, so I'll publish the private app."      | Only after the partner's explicit confirmation and a clean security scan — a KYC-verified merchant partner's private app is approved at once. |
+| "`save` succeeded, so merchants have the new function." | Saved code reaches real stores only after the app is published (public: partner submits; private: `salla_private_apps action=publish`).       |
+| "I'll submit the public publication myself."            | The agent validates the draft; the partner submits it one-click in the Portal or explicitly confirms `send_publish_request`.                  |

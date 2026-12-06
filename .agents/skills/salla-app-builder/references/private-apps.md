@@ -1,7 +1,9 @@
 # Private Apps — Publish and Store Requests
 
 A private app is built for specific merchants and never appears in the App Store. It has no
-listing, no onboarding and no `app_publish` sections. After it is configured (scopes,
+listing, no onboarding and no `app_publish` sections. It needs no category and no logo at
+create or private publish (`sub_category_id` and `logo` stay optional; recommended if the app
+may later be listed). After it is configured (scopes,
 webhooks, settings, functions — the same tools as any app), it goes through two steps, both
 on the `salla_private_apps` MCP tool:
 
@@ -21,9 +23,9 @@ tool picks the matching endpoint itself — you never choose it.
 |                         | Merchant partner (`is_merchant: true`)                                                                             | Regular partner (`is_merchant: false`)                                                      |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
 | Who                     | A merchant who signed in to the Partners Portal with their store                                                   | A developer/agency partner account                                                          |
-| Create the app          | Free private apps allowed (`is_paid: "0"`)                                                                         | Must be paid (`is_paid: "1"`) unless Salla granted free private apps (`private_apps_limit`) |
+| Create the app          | Unlimited free private apps for a KYC-verified merchant partner (`is_paid: "0"`)                                   | Must be paid (`is_paid: "1"`) unless Salla granted free private apps (`private_apps_limit`) |
 | Verification to publish | A verified store, or partner ID verification                                                                       | Partner ID verification                                                                     |
-| Publish                 | Usually auto-approved — goes **live immediately**, no admin review                                                 | Submitted to Salla review                                                                   |
+| Publish                 | Approved automatically when the linked store is KYC-verified, otherwise waits for Salla review                     | Submitted to Salla review                                                                   |
 | Store requests          | **Free**, to the merchant's **own** store only, **one** per app                                                    | **Paid**, any number of stores, each with its own price and billing cycle                   |
 | Request fields          | `store_url` only                                                                                                   | `store_url`, `store_name`, `price`, `recurring`                                             |
 | Restricted scopes       | `shippings`, `settlements`, `subscriptions`, `customer_wallets` — hidden and never saved (no allow-list exception) | `shippings` — `disabled` unless Salla allow-lists the app                                   |
@@ -56,16 +58,20 @@ account kind?"
 
 Before the first publication, set at least one trusted IP or network with
 `salla_apps action=connect` (Access policy in **salla-app-auth**); updates of a published app
-are not checked.
+are not checked. App Functions' own Admin API calls (Salla adds the token) are not checked
+against the app's trusted IPs, so an app that only uses App Functions can set any trusted IP
+it controls; calls made with the app's OAuth access token (from `app.store.authorize`) are
+checked, so list the IP or network of every server that calls the API with that token.
 
 1. If `is_already_submitted` is true, a publication is already pending: wait for it, or pull
    it back with `salla_private_apps action=withdraw` before publishing again.
-2. Confirm with the partner first. For a merchant partner the app usually goes **live right
-   away** — there is no review step to catch mistakes.
+2. Confirm with the partner first. For a merchant partner whose linked store is KYC-verified
+   the app is approved automatically — there is no review step to catch mistakes.
 3. Call `salla_private_apps action=publish`, `app_id`, `confirm: true`. If the app is already
    published (`is_published: true`), also pass `update_note: { en, ar }` describing the change.
-4. Read the result: `approved` = live; otherwise it's waiting for Salla review, and store
-   requests can be sent once it's approved.
+4. Read the result: `approved` = approved (a KYC-verified linked store is approved
+   automatically); otherwise it's waiting for Salla review. Store requests can be sent once
+   it's approved, and the merchant then accepts the install request in the Salla dashboard.
 
 There is no pricing step before publishing: a private app's price lives on each store request
 (Step 3), and the Portal rejects requests until the app has a publication.
@@ -74,7 +80,7 @@ There is no pricing step before publishing: a private app's price lives on each 
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `free_private_apps_disabled` | A regular partner's free private app. Make it paid (`salla_apps action=update is_paid="1"`).                                                           |
 | `id_verification`            | Neither `id_verified` nor `is_merchant_verified` is true. The partner completes ID verification in the Partners Portal (merchant partners: see below). |
-| `access_policy_required`     | The first publication has no trusted IP or network. Set one with `salla_apps action=connect`, then publish again.                                      |
+| `access_policy_required`     | The first publication has no trusted IP or network. Set one with `salla_apps action=connect` (see the trusted-IP note above), then publish again.      |
 | `already_submitted`          | A publication is already pending. Wait, or withdraw it (`salla_private_apps action=withdraw`) and retry.                                               |
 
 A merchant partner can instead complete their store's verification in the Salla dashboard and
@@ -85,7 +91,9 @@ live or pending review?"
 
 ## Step 3 — Send it to stores
 
-The app must be published, and the store must be on a **Pro or Special** plan.
+The app must be approved, and free install requests need the store on a **Plus, Pro or
+Special** plan. After approval, the merchant accepts the install request in the Salla
+dashboard.
 
 - **Merchant partner:** `create_request` with `store_url` of their own store. Only one request
   per app; a different store is rejected.
@@ -123,11 +131,11 @@ and send all of it, because scopes left out are removed.
 
 ## Red Flags
 
-| Tempting thought                                                          | Why it's wrong                                                                                                          |
-| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| "I'll publish the private app with `app_publish`."                        | `app_publish` is the public App Store listing flow. Private apps publish with `salla_private_apps action=publish`.      |
-| "Publish is harmless — I'll call it without asking."                      | A merchant partner's private app usually goes live at once. Always get the partner's explicit confirmation first.       |
-| "I'll offer the private app to this store for free / one-time / 500 SAR." | Regular partners' private apps are paid, monthly or yearly, at or above the `status.durations` minimum.                 |
-| "The merchant partner can send it to a client's store too."               | Merchant partners can request only their own store, once per app.                                                       |
-| "`update_request` succeeded, so the new price applies."                   | Accepted, update-sent/rejected and planless requests keep their price and cycle silently; only the publication resends. |
-| "`salla_scopes set` succeeded, so `shippings` is granted."                | Check `dropped`: `shippings` (and more on merchant partners' private apps) is not saved even when the call succeeds.    |
+| Tempting thought                                                          | Why it's wrong                                                                                                           |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| "I'll publish the private app with `app_publish`."                        | `app_publish` is the public App Store listing flow. Private apps publish with `salla_private_apps action=publish`.       |
+| "Publish is harmless — I'll call it without asking."                      | A KYC-verified merchant partner's private app is approved at once. Always get the partner's explicit confirmation first. |
+| "I'll offer the private app to this store for free / one-time / 500 SAR." | Regular partners' private apps are paid, monthly or yearly, at or above the `status.durations` minimum.                  |
+| "The merchant partner can send it to a client's store too."               | Merchant partners can request only their own store, once per app.                                                        |
+| "`update_request` succeeded, so the new price applies."                   | Accepted, update-sent/rejected and planless requests keep their price and cycle silently; only the publication resends.  |
+| "`salla_scopes set` succeeded, so `shippings` is granted."                | Check `dropped`: `shippings` (and more on merchant partners' private apps) is not saved even when the call succeeds.     |

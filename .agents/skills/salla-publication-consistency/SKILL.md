@@ -33,6 +33,10 @@ returns `can_publish`, `requires_citc`, and `can_have_free_plan`. Check them bef
 4. **An access policy entry exists.** An IP or network shows in `salla_apps action=get`
    (`trusted_ip` / `trusted_asn`); if not, set one with `salla_apps action=connect` before
    validate. The first publication needs one; updates of a published app are not checked.
+   App Functions' own Admin API calls (Salla adds the token) are not checked against the
+   app's trusted IPs, so an app that only uses App Functions can set any trusted IP it
+   controls; calls made with the app's OAuth access token (from `app.store.authorize`) are
+   checked, so list the IP or network of every server that calls the API with that token.
 
 Prepare a Salla app for review via `app_publish` (base `/app/{id}/publication`): a
 readiness-driven loop, not one bulk call. Fill sections one at a time; the **server** decides

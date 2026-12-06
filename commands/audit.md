@@ -64,7 +64,7 @@ Audit the current Salla app implementation end to end. Run every check below, re
 
 ## 9. Publication readiness
 
-- Logo uploaded as image ID (min 250 × 250 px, 1:1)?
+- Public listing: logo uploaded as image ID (min 250 × 250 px, 1:1)? (A private app needs no logo.)
 - Min 3 screenshots uploaded as image IDs?
 - Webhooks checked from `webhook_config` (`app_publish action=get`: development, latest publication, approved), not from the draft's `publication.webhook_url`? Partner told what live stores still get?
 - `app_publish action=validate` re-run after every config change?

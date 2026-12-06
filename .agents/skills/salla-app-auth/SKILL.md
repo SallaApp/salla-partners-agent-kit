@@ -362,6 +362,11 @@ network is in `trusted_asn` and its country is in `allowed_countries`:
 At least one IP or network is required before the app's first publication; countries alone do
 not count; updates of a published app are not checked.
 
+App Functions' own Admin API calls (Salla adds the token) are not checked against the app's
+trusted IPs, so an app that only uses App Functions can set any trusted IP it controls; calls
+made with the app's OAuth access token (from `app.store.authorize`) are checked, so list the IP
+or network of every server that calls the API with that token.
+
 Rules:
 
 - A network needs at least one country, and countries need a network. Send `trusted_asn` and

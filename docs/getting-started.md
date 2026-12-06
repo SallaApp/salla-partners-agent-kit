@@ -128,8 +128,8 @@ Describe your goal — the agent routes to the right skill and drives the MCP to
 ```
 You:    "Create a private Salla app called Acme Sync"
 Agent:  → salla-app-builder skill
-        1. salla_reference categories  → resolve sub_category_id
-        2. salla_upload logo.png        → file id
+        1. salla_reference categories  → resolve sub_category_id (optional for a private app)
+        2. salla_upload logo.png        → file id (optional for a private app)
         3. salla_apps create            → app_id
         4. salla_scopes get             → available scope slugs
         5. salla_apps connect           → OAuth + webhook + secret

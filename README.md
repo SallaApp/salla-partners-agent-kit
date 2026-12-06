@@ -46,7 +46,7 @@ For MCP setup and per-client instructions, see **[docs/getting-started.md](docs/
 - **Shipping & communication apps** — carriers/labels, or SMS/WhatsApp/email
   (`salla-shipping-app`, `salla-communication-app`).
 
-## Skills — 29 across 6 layers
+## Skills — 30 across 7 layers
 
 | Layer                    | Skills                                                                                                                                       |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -55,6 +55,7 @@ For MCP setup and per-client instructions, see **[docs/getting-started.md](docs/
 | App types                | `salla-app-builder` · `salla-shipping-app` · `salla-communication-app`                                                                       |
 | Lifecycle & monetization | `salla-app-lifecycle` · `salla-app-billing` · `salla-addon-purchase` · `salla-addon-purchase-embedded` · `salla-checkout-sdk-purchase`       |
 | Themes                   | `salla-theme-builder`                                                                                                                        |
+| Affiliate marketing      | `salla-affiliate-marketing`                                                                                                                  |
 | Quality & release        | `salla-storefront-ui` · `salla-embedded-ui` · `salla-live-testing` · `salla-publication-consistency`                                         |
 
 `salla-app-expert` is the master router — describe your goal and it picks the right skill.

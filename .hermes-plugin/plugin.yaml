@@ -15,6 +15,7 @@ homepage: https://github.com/SallaApp/salla-partners-agent-kit
 provides_skills:
   - salla-addon-purchase
   - salla-addon-purchase-embedded
+  - salla-affiliate-marketing
   - salla-api-core
   - salla-app-auth
   - salla-app-billing

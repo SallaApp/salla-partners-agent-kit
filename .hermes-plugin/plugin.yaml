@@ -1,7 +1,7 @@
 name: salla-partners
-version: 1.0.28
+version: 1.0.29
 description: >
-  Build Salla Partner apps end to end on Hermes — 29 skills covering create,
+  Build Salla Partner apps end to end on Hermes — 30 skills covering create,
   hook events, build UI, monetize, and publish, paired with the Salla Partners
   MCP action tools (salla_apps, salla_events, …). Start broad with
   salla-app-expert, which routes each step to the right skill.
@@ -41,6 +41,7 @@ provides_skills:
   - salla-snippets-migration
   - salla-storefront-ui
   - salla-theme-builder
+  - salla-ready-store
   - salla-webhooks
 
 # Salla Partners MCP — a remote streamable-HTTP server. Mirrors ../.mcp.json,

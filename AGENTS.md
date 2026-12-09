@@ -4,8 +4,8 @@ Guidance for any AI agent working in (or installed from) this repository.
 
 ## What this is
 
-Skills for the two products Salla partners build: **Salla apps** end to end — create, hook
-events, build UI, monetize, publish — and **Twilight themes** (a separate product). Designed to
+Skills for the products Salla partners build: **Salla apps** end to end — create, hook
+events, build UI, monetize, publish — **Twilight themes** and **ready stores** (separate products). Designed to
 pair with the **Salla Partners MCP** action tools (a private remote server — connect over HTTP per
 `docs/getting-started.md`).
 
@@ -16,7 +16,7 @@ skill before acting. On platforms that install the skills instead, the same rout
 lives in the `salla-app-expert` skill (and, on Claude Code, the `salla-app-expert`
 agent). One routing brain, three surfaces — keep them in sync.
 
-**First, pick the product.** Salla partners build two different things:
+**First, pick the product.** Salla partners build three different things:
 
 - **Salla app** — reacts to store events: auth mode, webhooks / App Functions / snippets, App
   Settings, embedded UI, billing, the App Store listing (`app_publish`). → the app table below.
@@ -24,6 +24,10 @@ agent). One routing brain, three surfaces — keep them in sync.
   **not an app**: no OAuth, no install webhooks, no App Settings, and it is published from the
   Partners Portal, never with `app_publish`. → `salla-theme-builder` directly; the app decisions
   and routes below don't apply.
+- **Ready store** — a finished Salla store the partner builds in the merchant dashboard and sells
+  on the ready-stores marketplace (`salla_ready_stores`). It is **not an app and not a theme**:
+  the MCP manages only the listing. → `salla-ready-store` directly; the app decisions and routes
+  below don't apply.
 
 An app listing's "App Theme" / "App Impact" category is app publication, not a Twilight theme →
 `salla-publication-consistency`.

@@ -374,6 +374,8 @@ explicitly confirmed → `publish` with `confirm: true` → once the publication
 ([references/private-apps.md](references/private-apps.md)), then STOP — no `app_publish`,
 no onboarding. Otherwise continue with the public `app_publish` flow below."
 
+> A ready store to sell on the ready-stores marketplace is not an app's demo store → `salla-ready-store`.
+
 1. **Test on a demo store.** List the company's demo stores with
    `salla_apps action=demo_stores`, `app_id`. Each store returns:
    - `connected` — `true` means the app is already installed on that store.

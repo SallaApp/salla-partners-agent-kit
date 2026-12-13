@@ -78,8 +78,10 @@ Field rules and error codes: [listing-checklist.md](references/listing-checklist
 
 **Changing a listed (`approved`) store** is allowed. `name`, `email`, `slug` and `password` change
 the store at once; a new `slug` changes its public store URL — warn the partner first.
-`description`, `features`, `price`, `screenshots` and `category` go into a new draft; the listed
-version stays as it is until the partner `publish`es the draft and Salla approves it.
+`description`, `features`, `price`, `screenshots` and `category` go into a new, empty draft (not
+copied from the listed version); the approved listing record is not modified. Afterwards `get` and
+`list` report the store as `under_development`, although the listing was approved. What buyers see
+meanwhile, and what approval of the draft changes, is not confirmed — do not promise either way.
 
 **Gate:** "Every item of the publish checklist (Step 6) is filled in, from `get`?"
 
@@ -122,8 +124,8 @@ At most 2 stores per company can be under review at once (`dev_stores_publish_li
 - **`approved`** → listed. Report it.
 - **`rejected`** → `get` for the reasons and the reviewer note, fix with `update` (or ask the
   partner to fix the store in the dashboard), then `publish` again.
-- **Listing change on an `approved` store** → `update`, then `publish` again (Step 4); the old
-  listing stays live until the new one is approved.
+- **Listing change on an `approved` store** → `update`, then `publish` again (Step 4); do not promise the
+  partner what buyers see while the new draft is reviewed.
 - **Changes needed while `under_review`** → `salla_ready_stores action=withdraw store_id=<id>`
   (only possible under review), edit, then publish again.
 - **Remove a listing** → `salla_ready_stores action=delete store_id=<id> confirm=true`. Refused

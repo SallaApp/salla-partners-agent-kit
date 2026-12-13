@@ -6,8 +6,8 @@ description: >
   task is broad ("build a Salla app", "add X to my app"), or when unsure which
   Salla skill applies. Dispatches intent to the right skill and maps each Salla
   Partners MCP tool to its capability. For a specific subsystem (OAuth, webhooks,
-  settings, billing, publishing…), go straight to its skill. Twilight themes (a
-  separate product) → salla-theme-builder.
+  settings, billing, publishing…), go straight to its skill. Twilight themes and ready stores
+  (separate products) → salla-theme-builder, salla-ready-store.
 ---
 
 # Salla App Expert — Master Router
@@ -22,7 +22,7 @@ platform knowledge itself — it routes you to the skill that does, at the right
 
 ## First, pick the product
 
-Salla partners build two different things:
+Salla partners build three different things:
 
 - **Salla app** — reacts to store events: auth mode, webhooks / App Functions / snippets, App
   Settings, embedded UI, billing, the App Store listing (`app_publish`). → everything below.
@@ -30,11 +30,14 @@ Salla partners build two different things:
   **not an app**: no OAuth, no install webhooks, no App Settings, and it is published from the
   Partners Portal, never with `app_publish`. → [salla-theme-builder](../salla-theme-builder/SKILL.md)
   directly; the architecture decisions and app routes below don't apply.
+- **Ready store** — a finished store the partner builds in the merchant dashboard and sells on the
+  ready-stores marketplace. **Not an app, not a theme**; the MCP manages only the listing. →
+  [salla-ready-store](../salla-ready-store/SKILL.md) directly; the app routes below don't apply.
 
 An app listing's "App Theme" / "App Impact" category is app publication, not a Twilight theme →
 [salla-publication-consistency](../salla-publication-consistency/SKILL.md).
 
-**Gate:** "Which product is this — a Salla app or a Twilight theme?" Answer it before the
+**Gate:** "Which product is this — a Salla app, a Twilight theme or a ready store?" Answer it before the
 architecture decisions below.
 
 ## Architecture-first (decide before writing any code)
@@ -145,6 +148,7 @@ of hand-writing Portal clicks or HTTP calls. Each is one tool driven by an `acti
 | Onboarding steps                      | `salla_onboarding_steps` · `list` `create` `update` `delete` `sort`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | App settings & features               | `salla_settings` · `define_form` `set_validation_url` `list_features` `set_features`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | Twilight themes                       | `salla_themes` · reads `list` `get` `github_config` `categories` `components` `component_get` `settings` `screenshots` `publishing` `preview_stores` `sample_stores`; writes `create` `update_details` `screenshot_set` `screenshot_delete` `component_create` `component_update` `component_delete` `settings_update` `publish` `publish_withdraw` `set_status` `preview_store_set` `preview_store_delete` `default_preview_store` `sample_store_set` `sample_store_delete` — create needs a GitHub App installation; component and settings writes commit to the theme repo; see [salla-theme-builder](../salla-theme-builder/SKILL.md)                                                                                                                                                                                                                                                                                    |
+| Ready stores (marketplace listing)    | `salla_ready_stores` · reads `list` `get` `categories` `invoice`; writes `create` `update` `publish` `withdraw` `delete` — the store itself is built in the merchant dashboard; `stores` toolset; see [salla-ready-store](../salla-ready-store/SKILL.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Shipping zones & settings             | `salla_shipping` · `get_zones` `set_zones` `set_settings`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | App Functions                         | `salla_functions` · `list_triggers` / `get` / `save` (upsert) / `delete` — save is live on demo stores, publish for production; operator-gated — see [salla-app-functions](../salla-app-functions/SKILL.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | File upload (logos)                   | `salla_upload`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |

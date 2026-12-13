@@ -10,6 +10,21 @@ versions the **skill content as a whole** — the `version` field in `package.js
 `gemini-extension.json` moves together (the structural validator enforces this).
 `.claude-plugin/marketplace.json` carries no version field and is not bumped.
 
+## [1.0.29] — 2026-12-09
+
+### Added
+
+- **`salla-ready-store` skill.** Ready stores — finished Salla stores a partner builds and sells
+  on the ready-stores marketplace — are a third product next to apps and Twilight themes. The
+  skill drives the `salla_ready_stores` tool: inspect, create (`store` or `template`), listing
+  content with `salla_upload` screenshots, price check with `invoice`, confirm-gated `publish`
+  to Salla review, the review loop (reasons → `update` → republish, `withdraw`) and `delete`. It
+  states that the MCP manages only the listing: the store itself is built in the merchant
+  dashboard. Needs the Partners MCP with the `stores` toolset (cf-partners-mcp#67).
+- **Routing.** `AGENTS.md`, `salla-app-expert` (skill and agent), the session-start context and
+  the `salla_ready_stores` pre-tool hook send ready stores to the new skill; `salla-theme-builder`
+  and `salla-app-builder` hand off to it.
+
 ## [1.0.28] — 2026-12-06
 
 ### Changed

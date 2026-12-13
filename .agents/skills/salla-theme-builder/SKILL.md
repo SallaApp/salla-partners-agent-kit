@@ -26,7 +26,8 @@ Every theme action goes through **`salla_themes`**.
   _Edit or publish_ → Steps 1–3, then Steps 5–7.
 - **Hand-offs:** an app listing's "App Theme" / "App Impact" category →
   `salla-publication-consistency`; app UI inside a storefront → `salla-storefront-ui`;
-  Twilight concepts and schemas → `salla-docs`.
+  Twilight concepts and schemas → `salla-docs`; a ready store (a finished store sold on the
+  ready-stores marketplace, `salla_ready_stores`) → `salla-ready-store`.
 
 ## What `salla_themes` covers
 

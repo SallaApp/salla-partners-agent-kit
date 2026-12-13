@@ -96,6 +96,9 @@ Returns what a buyer pays: items, currency, total. Show it to the partner before
 - at least 3 screenshots;
 - `description` AND `features` in both Arabic and English.
 
+Before `confirm=true`, show the partner the store's name, id and status and say that it goes to
+Salla review. Wait for an explicit yes in a separate reply — the request to publish is not that yes.
+
 ```
 salla_ready_stores action=publish store_id=<id> confirm=true
 ```
@@ -103,7 +106,7 @@ salla_ready_stores action=publish store_id=<id> confirm=true
 **Publishing submits the store to Salla review — it is not live.** It is listed only once approved.
 At most 2 stores per company can be under review at once (`dev_stores_publish_limit`).
 
-**Gate:** "Checklist complete, and the partner explicitly confirmed submitting it to review?"
+**Gate:** "Checklist complete, the name/id/status shown, and a separate explicit yes to submitting it to review?"
 
 ## Step 7 — After the review
 
@@ -113,9 +116,11 @@ At most 2 stores per company can be under review at once (`dev_stores_publish_li
 - **Changes needed while `under_review`** → `salla_ready_stores action=withdraw store_id=<id>`
   (only possible under review), edit, then publish again.
 - **Remove a listing** → `salla_ready_stores action=delete store_id=<id> confirm=true`. Refused
-  once the store is purchased. Irreversible: confirm with the partner first.
+  once the store is purchased. Before `confirm=true`, show the partner the store's name, id and
+  status, say that it cannot be undone, and wait for an explicit yes in a separate reply. The
+  request to delete is not that yes.
 
-**Gate:** "Every `confirm: true` was the partner's explicit decision, not mine?"
+**Gate:** "Before every `confirm: true`, I showed name, id and status and got a separate explicit yes?"
 
 ## Red Flags
 
@@ -126,6 +131,7 @@ At most 2 stores per company can be under review at once (`dev_stores_publish_li
 | "Publish it — they said the store is done." (Step 6)       | Publishing sends it to Salla review and freezes edits. It needs explicit confirmation of the submission, not a "done".             |
 | "Under review, I'll just `update` the price." (Step 7)     | No edits while under review. `withdraw` first, edit, publish again.                                                                |
 | "Rejected — resubmit as it is." (Step 7)                   | Read the reasons and the reviewer note from `get`; an unchanged resubmission is rejected again and uses one of the 2 review slots. |
+| "They already said delete it — that's the confirmation." (Step 7) | The first request is not the confirmation. Show name, id, status and "cannot be undone", then wait for a separate yes. Same before `publish`. |
 | "Create timed out — retry." (Step 2)                       | Create is not idempotent; `list q=` first to see whether the first call landed.                                                    |
 | "A `template` is cheaper, I'll default to it." (Hand-offs) | A template is cloned for every sale and may be unavailable for this account. The type is the partner's decision.                   |
 

@@ -56,8 +56,9 @@ idempotent: after a timeout or an unclear error, `list q="<name>"` before callin
 
 ## Step 3 — The partner builds the store (not the MCP)
 
-`get` returns `dashboard_url`. Give the partner that URL and the password set at create, and ask
-them to build the store in the Salla merchant dashboard: products, theme, apps, settings. Do not
+`get` (not `list`) returns `dashboard_url` — a one-click sign-in link to the store's dashboard. Give
+it only to the partner who owns the store; never paste it into summaries, notes, tickets or logs.
+Give the partner the password set at create too, and ask them to build the store in the Salla merchant dashboard: products, theme, apps, settings. Do not
 attempt any of it with MCP calls; do not wait on it silently — stop and hand over.
 
 **Gate:** "The partner said the store is ready to show buyers?"

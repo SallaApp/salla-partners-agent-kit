@@ -22,8 +22,10 @@ Screenshots are integer file ids from `salla_upload` (fetch an image URL).
 
 ## Price
 
-- `store` (handed over to one buyer): 599–10,000 SAR.
-- `template` (cloned per sale): 0–10,000 SAR.
+- Any price 0–10,000 SAR saves with `update`.
+- Publishing a `store` (handed over to one buyer) needs at least 599 SAR; a `template` (cloned per
+  sale) may be 0.
+- The buyer's `invoice` total adds Salla's plan and any theme to the partner's price.
 
 ## Publish checklist
 

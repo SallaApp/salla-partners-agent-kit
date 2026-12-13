@@ -18,8 +18,9 @@ merchant dashboard by the partner; no `salla_ready_stores` call builds it. Never
 ## When to use / hand-offs
 
 - **Use this skill** to list, create, describe, price, publish, withdraw or delete a ready store.
-- **Two types:** `store` — handed over to ONE buyer, price 599–10,000 SAR. `template` — cloned for
-  every sale, price 0–10,000; the backend feature-gates it, so it may be unavailable for this account.
+- **Two types:** `store` — handed over to ONE buyer; publishing needs a price of at least 599 SAR.
+  `template` — cloned for every sale, price may be 0; the backend feature-gates it, so it may be
+  unavailable for this account. Any price 0–10,000 SAR saves with `update`.
 - **The buyer has no Salla store yet:** the purchase link sends them to register, and the store
   becomes theirs at checkout.
 - **Hand-offs:** an app's demo store for testing (`salla_apps action=demo_stores`) →
@@ -87,7 +88,9 @@ version stays as it is until the partner `publish`es the draft and Salla approve
 salla_ready_stores action=invoice store_id=<id>
 ```
 
-Returns what a buyer pays: items, currency, total. Show it to the partner before publishing.
+Returns what a buyer pays: items, currency, total. The total includes Salla's plan and any theme
+on top of the partner's store price (prod example: store 601 SAR → total 3,401 SAR with the Pro
+plan and a theme). Show the partner both their price and the buyer total before publishing.
 
 **Gate:** "The partner saw the buyer's total and agrees with it?"
 

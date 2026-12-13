@@ -18,9 +18,10 @@ merchant dashboard by the partner; no `salla_ready_stores` call builds it. Never
 ## When to use / hand-offs
 
 - **Use this skill** to list, create, describe, price, publish, withdraw or delete a ready store.
-- **Two types:** `store` — handed over to ONE buyer; publishing needs a price of at least 599 SAR.
-  `template` — cloned for every sale, price may be 0; the backend feature-gates it, so it may be
-  unavailable for this account. Any price 0–10,000 SAR saves with `update`.
+- **Two types:** `store` — handed over to ONE buyer; price 599–10,000 SAR on `update` and at
+  publish (the Portal rejects lower with a 422). `template` — cloned for every sale, price 0–10,000
+  SAR; the backend feature-gates it, so it may be unavailable for this account. Test companies may
+  set lower prices, so a low price saved on a test account does not mean the floor is gone.
 - **The buyer has no Salla store yet:** the purchase link sends them to register, and the store
   becomes theirs at checkout.
 - **Hand-offs:** an app's demo store for testing (`salla_apps action=demo_stores`) →

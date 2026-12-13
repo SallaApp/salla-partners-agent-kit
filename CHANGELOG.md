@@ -19,8 +19,8 @@ versions the **skill content as a whole** — the `version` field in `package.js
   request is never the confirmation. Editing a listed (`approved`) store is documented: `name`,
   `email`, `slug` and `password` change the store at once (a new `slug` changes its public URL);
   `description`, `features`, `price`, `screenshots` and `category` go into a new draft that needs
-  `publish` and approval. Price wording: any price 0–10,000 SAR saves, publishing a `store` needs
-  at least 599 SAR. The buyer total includes Salla's plan and any theme. `dashboard_url` is a
+  `publish` and approval. Price wording: a `store` costs 599–10,000 SAR on `update` and at publish,
+  a `template` 0–10,000 SAR (test companies may set lower prices). The buyer total includes Salla's plan and any theme. `dashboard_url` is a
   sign-in link, taken from `get` and given only to the owning partner.
 
 ## [1.0.29] — 2026-12-09

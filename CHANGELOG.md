@@ -10,6 +10,15 @@ versions the **skill content as a whole** — the `version` field in `package.js
 `gemini-extension.json` moves together (the structural validator enforces this).
 `.claude-plugin/marketplace.json` carries no version field and is not bumped.
 
+## [1.0.31] — 2026-12-14
+
+### Changed
+
+- **`salla-ready-store` skill: template fallback.** Asking for a `template` on an account without
+  template access creates a normal `store` instead of failing. The skill now tells the agent to
+  check the `type` of the returned store and tell the partner when it came back as `store`, so
+  they can keep it as a normal store or delete it (delete still needs their separate yes).
+
 ## [1.0.30] — 2026-12-13
 
 ### Changed

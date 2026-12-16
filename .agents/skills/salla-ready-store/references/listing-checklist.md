@@ -23,7 +23,8 @@ Screenshots are integer file ids from `salla_upload` (fetch an image URL).
 ## Price
 
 - A `store` (handed over to one buyer): 599–10,000 SAR on `update` and at publish; lower is rejected
-  with a 422. A `template` (cloned per sale): 0–10,000 SAR.
+  with a 422. A `template` (cloned per sale): 0–10,000 SAR. A `template` request falls back to a normal `store`
+  when templates aren't enabled for the account — check the returned `type`.
 - Test companies may set lower prices, so a low price saved on a test account is not proof the
   floor is gone.
 - The buyer's `invoice` total adds Salla's plan and any theme to the partner's price.

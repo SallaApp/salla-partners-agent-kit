@@ -53,6 +53,10 @@ salla_ready_stores action=create name="…" slug="…" password="…" type=store
 `name` is 6–40 characters. `password` is the login for the store's dashboard. Creating is not
 idempotent: after a timeout or an unclear error, `list q="<name>"` before calling it again.
 
+After creating with `type=template`, read `type` in the returned store. If it is `store`, templates
+aren't enabled for this account and a normal hand-over store was created instead. Tell the partner,
+and let them choose to keep it as a normal store or delete it (delete still needs their separate yes).
+
 **Gate:** "The partner confirmed name, slug, type and password, and the call ran once?"
 
 ## Step 3 — The partner builds the store (not the MCP)
@@ -147,7 +151,7 @@ At most 2 stores per company can be under review at once (`dev_stores_publish_li
 | "Rejected — resubmit as it is." (Step 7)                   | Read the reasons and the reviewer note from `get`; an unchanged resubmission is rejected again and uses one of the 2 review slots. |
 | "They already said delete it — that's the confirmation." (Step 7) | The first request is not the confirmation. Show name, id, status and "cannot be undone", then wait for a separate yes. Same before `publish`. |
 | "Create timed out — retry." (Step 2)                       | Create is not idempotent; `list q=` first to see whether the first call landed.                                                    |
-| "A `template` is cheaper, I'll default to it." (Hand-offs) | A template is cloned for every sale and may be unavailable for this account. The type is the partner's decision.                   |
+| "A `template` is cheaper, I'll default to it." (Hand-offs) | A template is cloned for every sale; without template access the store is created as a normal `store`, so check the returned `type`. The type is the partner's decision.                   |
 
 ## References
 

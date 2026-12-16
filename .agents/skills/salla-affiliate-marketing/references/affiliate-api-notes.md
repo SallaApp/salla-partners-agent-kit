@@ -26,6 +26,8 @@ All calls go to the Salla partner marketing API with the partner's own token.
 | `salla_affiliate_links` · `filters`               | `GET /partner/profile/affiliate-links/filters`                      |
 | `salla_affiliate_links` · `get`                   | `GET /partner/profile/affiliate-links/{link_id}`                    |
 | `salla_affiliate_links` · `orders`                | `GET /partner/profile/affiliate-links/{link_id}/orders`             |
+| `salla_affiliate_links` · `stores_summary`        | `GET /partner/profile/affiliate-links/{link_id}/orders/summary`     |
+| `salla_affiliate_links` · `renewal_coupon`        | `GET /partner/master/links/{link_id}/renewal-coupon`                |
 | `salla_affiliate_orders` · `list`                 | `GET /partner/master/affiliates/orders`                             |
 | `salla_affiliate_marketplace` · `programs`        | `GET /marketplace/affiliates`                                       |
 | `salla_affiliate_marketplace` · `program_filters` | `GET /marketplace/affiliates/filters`                               |
@@ -33,8 +35,10 @@ All calls go to the Salla partner marketing API with the partner's own token.
 | `salla_affiliate_marketplace` · `stores`          | `GET /marketplace/stores`                                           |
 | `salla_affiliate_marketplace` · `store`           | `GET /marketplace/stores/{store_id}`                                |
 | `salla_affiliate_marketplace` · `store_programs`  | `GET /marketplace/stores/{store_id}/affiliates`                     |
+| `salla_affiliate_marketplace` · `promoted_stores` | `GET /marketplace/active-merchants`                                 |
 | `salla_affiliate_link_create` · `link`            | `POST /marketplace/affiliates/{program_id}/links`                   |
 | `salla_affiliate_link_create` · `sub_link`        | `POST /marketplace/affiliates/links/{link_id}/sub-links`            |
+| `salla_affiliate_link_create` · `renewal_coupon`  | `POST /partner/master/links/{link_id}/renewal-coupon`               |
 | `salla_affiliate_notifications` · `list`          | `GET /partner/profile/affiliate-notifications`                      |
 | `salla_affiliate_notifications` · `mark_read`     | `PUT /partner/profile/affiliate-notifications/{id}` (`all` = every) |
 
@@ -68,6 +72,8 @@ Any argument may also take `locale` (`ar` / `en`) to localize labels.
 | "`link_id` / `program_id` / `store_id` is required" | Missing id                                                              | Get it from the matching `list` / `programs` / `stores` result.          |
 | 404 on a link                                       | Not one of this partner's links                                         | Re-list; never assume another partner's id.                              |
 | 422 on `sub_link`                                   | A field failed validation; the response names it                        | Fix that value; the parent must be a `parent` link from `list`.          |
+| 404 "No active renewal coupon"                      | No coupon this month (or it expired)                                    | Offer `salla_affiliate_link_create action=renewal_coupon`.               |
+| 422 on `renewal_coupon`                             | Link not eligible (not a plan, no coupon, inactive) or already made     | Tell the partner the reason the response gives; do not retry.            |
 | 429                                                 | Rate limited                                                            | Wait, then retry once.                                                   |
 
 ## Write rules
@@ -76,4 +82,5 @@ Any argument may also take `locale` (`ar` / `en`) to localize labels.
   after any unclear failure before calling again.
 - `sub_link` creates a new personal link each time it succeeds; list first after any unclear
   failure.
+- `renewal_coupon` creates a real coupon in the store, once per link per month; read it first.
 - `mark_read` with `all` marks every notification read and cannot be undone.

@@ -19,14 +19,14 @@ publication — just the marketer's own account in the Partners Portal.
 
 Every affiliate action goes through six tools:
 
-| Tool                            | Actions                                                                  | Writes?                 |
-| ------------------------------- | ------------------------------------------------------------------------ | ----------------------- |
-| `salla_affiliate_profile`       | `get` `stats`                                                            | no                      |
-| `salla_affiliate_links`         | `list` `get` `orders` `filters`                                          | no                      |
-| `salla_affiliate_orders`        | `list`                                                                   | no                      |
-| `salla_affiliate_marketplace`   | `programs` `program` `program_filters` `stores` `store` `store_programs` | no                      |
-| `salla_affiliate_link_create`   | `link` `sub_link`                                                        | **yes — real links**    |
-| `salla_affiliate_notifications` | `list` `mark_read`                                                       | marks read (idempotent) |
+| Tool                            | Actions                                                                                    | Writes?                          |
+| ------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------- |
+| `salla_affiliate_profile`       | `get` `stats`                                                                              | no                               |
+| `salla_affiliate_links`         | `list` `get` `orders` `filters` `stores_summary` `renewal_coupon`                          | no                               |
+| `salla_affiliate_orders`        | `list`                                                                                     | no                               |
+| `salla_affiliate_marketplace`   | `programs` `program` `program_filters` `stores` `store` `store_programs` `promoted_stores` | no                               |
+| `salla_affiliate_link_create`   | `link` `sub_link` `renewal_coupon`                                                         | **yes — real links and coupons** |
+| `salla_affiliate_notifications` | `list` `mark_read`                                                                         | marks read (idempotent)          |
 
 ## When to use / hand-offs
 
@@ -79,6 +79,8 @@ salla_affiliate_links action=list link_type=parent status=["active"]
 salla_affiliate_links action=get link_id=<id> count_by_month=true
 salla_affiliate_links action=orders link_id=<id>
 salla_affiliate_orders action=list from_date=YYYY-MM-DD to_date=YYYY-MM-DD
+salla_affiliate_links action=stores_summary link_id=<id>
+salla_affiliate_marketplace action=promoted_stores keyword="…"
 ```
 
 - `link_id` comes from `action=list`, never from memory or a guess. Valid filter values come from
@@ -88,6 +90,11 @@ salla_affiliate_orders action=list from_date=YYYY-MM-DD to_date=YYYY-MM-DD
   partner wants everything.
 - `salla_affiliate_orders` spans every link; pass `link_id` to narrow to one. Dates are
   `YYYY-MM-DD`; commission range is `min_profit` / `max_profit`.
+- `stores_summary` is the stores that bought through one link, grouped by commission status.
+  `promoted_stores` is every store the partner already promotes, with orders, sales, commission
+  and visits per store — the quickest answer to "which stores work best for me?".
+- `get`, `orders` and `stores_summary` take **parent** links only; a sub-link in `list` belongs to
+  the person it was made for and returns 404 there.
 - Page with `page` / `page_size` (max 100) and say when a result is one page of a larger total.
 
 **Gate:** "Each `link_id` I used came from a `list` result, and I said when results were paged?"
@@ -115,12 +122,18 @@ valid ranges before filtering on commission or price. Before recommending a prog
 ```
 salla_affiliate_link_create action=link program_id=<id>
 salla_affiliate_link_create action=sub_link link_id=<parent link id> name="…" email="…"
+salla_affiliate_links action=renewal_coupon link_id=<plan link id>
+salla_affiliate_link_create action=renewal_coupon link_id=<plan link id>
 ```
 
 - **`link`** joins the program and returns the partner's tracking link. It needs a **verified
   identity** (ID verification in the Portal); a 403 here is usually that, not the role.
 - **`sub_link`** makes a personal link under one of the partner's **parent** links, for one
   person: `name` (3–100 chars) and `email` are both required.
+- **`renewal_coupon`** creates this month's renewal coupon for a **plan** link that carries a
+  coupon: a real coupon in the store, once per link per month. Read it first with
+  `salla_affiliate_links action=renewal_coupon`; "No active renewal coupon" means none exists yet.
+- Both create calls return the link URL; share that URL, it carries the tracking code.
 - **Confirm, then create once.** Show the partner the program (or parent link) and, for a
   sub-link, the exact name and email. Run only after an explicit yes. After a timeout, run
   `salla_affiliate_links action=list` to see whether it landed before calling again.

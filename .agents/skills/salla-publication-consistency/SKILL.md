@@ -74,6 +74,30 @@ complete.
 Listing content (name, description, logo, screenshots, benefits) is authored with
 `app_page_builder` → **salla-app-ui-builder**.
 
+## Automated review checks (`app_review_checks`)
+
+Salla runs automated review checks on every publish request, and they can run on the draft
+before it is sent. The checks run in the background, so poll `get` about every 30 seconds while
+`pending` is `true`.
+
+| action        | needs                     | does                                                                                                                                                                     |
+| ------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `start`       | `app_id`                  | Save + validate the draft (same gate as `app_publish validate`), then start the checks on it. A not-ready draft starts nothing and returns the missing sections.         |
+| `get`         | `app_id`                  | The latest run: `failed_checks` (passed ones are only counted), `pending`, `publication_status`, and after a submit the `decision` + `reject_reasons`, plus `next_step`. |
+| `report`      | `item_id`, `confirm:true` | Report a failed check as wrong. Only after the partner read it and confirmed it is wrong. Without `confirm` it reports nothing.                                          |
+| `undo_report` | `item_id`                 | Take a report back.                                                                                                                                                      |
+
+The decision after a submit is one of:
+
+- **`auto_approve`**: approved; merchants get this version.
+- **`escalate`**: a human reviewer decides. With failed checks (`checks_failed`), the
+  **partner** chooses: keep it in review as it is, or `app_publish action=withdraw`, fix,
+  validate and send again. Never choose for them.
+- **`auto_reject`**: rejected because of failed checks (`reject_reasons`). Fix, validate and
+  send again; no withdraw needed.
+
+Failed checks never block `send_publish_request`: the request is always created.
+
 ## Read the current draft first (resume / review)
 
 Before filling or fixing anything — **especially when resuming a draft or asked to review one** —
@@ -242,6 +266,10 @@ been explicitly told to replace before submitting?"
 5. Re-run `readiness` — confirm all 5 sections read `complete`.
 6. **Validate + save the draft** (`action=validate`). On **422**, `set` the missing sections
    and `validate` again until it returns a valid publication.
+   6a. **Check the draft (optional, recommended).** `app_review_checks action=start`, then `get`
+   until `pending` is `false`. Show the partner each failed check and its messages. They fix it
+   (`set` / `app_page_builder` / the owning tool, then `start` again), report it as wrong
+   (`action=report`, `confirm: true` only after they confirm), or decide to send anyway.
    6b. **Billing-cycle gate — paid pricing only, BEFORE submit.** If the draft's pricing has a
    recurring plan or any addon, the app must handle the subscription lifecycle before it can go to
    review. The lifecycle rides on **app events** (`app.subscription.*` / `app.trial.*`), which the
@@ -267,6 +295,10 @@ been explicitly told to replace before submitting?"
    — only after they **explicitly confirm** — you call
    `app_publish action=send_publish_request` with `confirm: true`. **Hard rule:** never send the
    request before a clean `validate`, the partner being shown the link, and their confirmation.
+8. **Follow the review.** After the request is sent (by you or by the partner in the Portal),
+   call `app_review_checks action=get` until `decision` is set, and tell the partner the
+   outcome and `next_step`. On `escalate` with failed checks, ask them whether to keep it in
+   review or withdraw and fix it.
 
 **Gate:** "An IP or network shows in `salla_apps action=get`; all sections validated + saved as a draft; for paid pricing (recurring plan or any
 addon) the billing cycle is wired + confirmed (else kept as a draft until it is); the partner was
@@ -282,6 +314,9 @@ explicit confirmation (then `send_publish_request confirm=true`), never before.
 | Tempting thought                                                                    | Why it's wrong                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | "Validate succeeded, so I'll send the publish request to finish the job."           | `send_publish_request` is HARD-GATED — allowed only after the partner reviewed the draft at the `/publish` link and explicitly confirmed (Step 7). Don't send on a clean validate alone.                                                                                                                                                                                                                                                                                                                             |
+| "A review check failed, so the app can't be sent."                                  | Failed checks never block `send_publish_request`. Show the partner the failed checks; they fix them, report wrong ones, or send anyway.                                                                                                                                                                                                                                                                                                                                                                              |
+| "This check is clearly wrong — I'll report it."                                     | `app_review_checks action=report` needs the partner's confirmation (`confirm: true` only after they read the check and agree it is wrong).                                                                                                                                                                                                                                                                                                                                                                           |
+| "It was escalated with failed checks — I'll withdraw it and fix them."              | Keep-or-withdraw is the partner's call. Report the failed checks and ask; withdraw only with their OK.                                                                                                                                                                                                                                                                                                                                                                                                               |
 | "I'll just give them the `…/apps/{app_id}/publish` template; they'll fill it in."   | Substitute the **real** app id (Step 7). A placeholder link sends the partner nowhere and they can't submit.                                                                                                                                                                                                                                                                                                                                                                                                         |
 | "No images provided — I'll skip them / drop in a placeholder and move on."          | Ask the user first; if they decline, use a clearly-marked placeholder **and** tell them to replace it in the Portal before submitting.                                                                                                                                                                                                                                                                                                                                                                               |
 | "I'll write a description / pick a category / set a price to reach readiness."      | These are the partner's business decisions. Ask them, suggest Salla-grounded options, and fill from their answers — never fabricate or blind-fill a section to pass the gate.                                                                                                                                                                                                                                                                                                                                        |

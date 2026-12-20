@@ -4,11 +4,9 @@ description: >
   FIRST stop for Salla app development — load before generic brainstorming or
   planning. Use when building, configuring, or debugging a Salla app, when the
   task is broad ("build a Salla app", "add X to my app"), or when unsure which
-  Salla skill applies. Dispatches intent to the right skill and maps each Salla
-  Partners MCP tool to its capability. For a specific subsystem (OAuth, webhooks,
-  settings, billing, publishing…), go straight to its skill. Twilight themes and ready stores
-  (separate products) → salla-theme-builder, salla-ready-store. Affiliate marketing — the
-  partner's own earnings, affiliate links, referral orders (a separate product) →
+  Salla skill applies. Dispatches intent to the right skill. For a specific subsystem (OAuth, webhooks,
+  settings, billing, publishing…), go straight to its skill. Twilight themes, ready stores and
+  affiliate marketing (separate products) → salla-theme-builder, salla-ready-store,
   salla-affiliate-marketing.
 ---
 

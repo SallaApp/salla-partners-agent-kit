@@ -47,10 +47,10 @@ has() { printf '%s' "$prompt" | grep -Eiq "$1"; }
 SKILL='salla-app-expert'
 if has "$THEME_STRONG_RE"; then
   SKILL='salla-theme-builder'
-elif has "$THEME_MEDIUM_RE" && ! has "$APP_ARTIFACT_RE"; then
-  SKILL='salla-theme-builder'
 elif has "$AFFILIATE_STRONG_RE"; then
   SKILL='salla-affiliate-marketing'
+elif has "$THEME_MEDIUM_RE" && ! has "$APP_ARTIFACT_RE"; then
+  SKILL='salla-theme-builder'
 elif has "$AFFILIATE_MEDIUM_RE" && ! has "$APP_ARTIFACT_RE"; then
   SKILL='salla-affiliate-marketing'
 fi

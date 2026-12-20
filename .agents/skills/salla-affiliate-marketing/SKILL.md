@@ -1,13 +1,11 @@
 ---
 name: salla-affiliate-marketing
 description: >
-  Partner-side Salla affiliate marketing through the `salla_affiliate_*` MCP tools — read the
-  marketer's profile, earnings, conversion, links and attributed orders, browse the affiliate
-  marketplace for programs and stores to promote, create a program link or a personal sub-link,
-  and handle affiliate notifications. Use when a partner asks about their affiliate earnings,
-  commissions, links, referral orders, or wants a program to promote. Not a merchant running
-  their own affiliate program (that is the merchant dashboard). Not an app or a Twilight theme →
-  salla-app-expert / salla-theme-builder.
+  Partner-side Salla affiliate marketing through the `salla_affiliate_*` MCP tools. Use when a
+  partner asks about their own affiliate earnings, commissions, conversion, links or referral
+  orders, wants a program or store to promote, needs a program link or sub-link, or reads
+  affiliate notifications. Not a merchant running their own affiliate program (the merchant
+  dashboard). Not an app or a Twilight theme → salla-app-expert / salla-theme-builder.
 ---
 
 # Salla Affiliate Marketing (`salla_affiliate_*`)

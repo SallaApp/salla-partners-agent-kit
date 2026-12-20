@@ -22,6 +22,7 @@
   "private": true,
   "scripts": {
     "validate": "node scripts/validate-structure.mjs",
+    "test": "node --test tests/hooks.test.mjs",
     "find-blog-links": "bash scripts/find-blog-links.sh"
   }
 }

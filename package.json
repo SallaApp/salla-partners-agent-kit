@@ -22,6 +22,7 @@
   "private": true,
   "scripts": {
     "validate": "node scripts/validate-structure.mjs",
+    "test:hooks": "bash scripts/test-pretool-skill-inject.sh",
     "find-blog-links": "bash scripts/find-blog-links.sh"
   }
 }

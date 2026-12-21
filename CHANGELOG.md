@@ -18,7 +18,7 @@ versions the **skill content as a whole** — the `version` field in `package.js
   new Partners MCP tool: check the draft before sending (`start`, then `get`), report a wrong
   check with the partner's confirmation, and after a publish request read the automatic decision
   (auto-approve, escalate, auto-reject). Failed checks never block sending; on an escalation the
-  partner decides whether to keep it in review or withdraw it. `salla-app-expert` lists the tool.
+  partner decides whether to keep it in review or withdraw it. `salla-app-expert` lists the tool. The PreToolUse hook points `app_review_checks` calls at `salla-publication-consistency`.
 
 ## [1.0.31] — 2026-12-14
 

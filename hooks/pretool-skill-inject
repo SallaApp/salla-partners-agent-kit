@@ -33,7 +33,9 @@ case "$short" in
   salla_functions) skill='salla-app-functions' ;;
   salla_snippets) skill='salla-snippets' ;;
   salla_events) skill='salla-webhooks' ;;
-  app_publish) skill='salla-publication-consistency' ;;
+  # app_review_checks runs the automated review checks of a publication. Its rules (ask the
+  # partner before reporting a check or withdrawing) live in the publication skill.
+  app_publish|app_review_checks) skill='salla-publication-consistency' ;;
   # app_page_builder is the App Store listing builder — load its owner directly. It's
   # publication-coupled (reads from / overrides the draft), but a standalone listing edit
   # shouldn't drag in the full publish flow; salla-app-ui-builder routes to the publication skill

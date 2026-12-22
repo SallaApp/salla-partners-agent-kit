@@ -66,8 +66,8 @@ Any argument may also take `locale` (`ar` / `en`) to localize labels.
 | No `salla_affiliate_*` tools in the tool list       | Token lacks `affiliate-marketing`, or affiliates are off on this server | Reconnect with an affiliate-enabled account; otherwise tell the partner. |
 | "not available on this deployment"                  | The server has no marketing API configured                              | Tell the partner. No retry helps.                                        |
 | 401 / session expired                               | The MCP access token expired                                            | Partner reconnects the connector, then retry.                            |
-| 403 on a read                                       | The user's role lacks `manage-affiliates`                               | Company owner grants it in the Partners Portal.                          |
-| 403 on `salla_affiliate_link_create action=link`    | Identity not verified (or the role, as above)                           | Partner completes ID verification in the Partners Portal.                |
+| 403                                                 | The user's role lacks `manage-affiliates`                               | Company owner grants it in the Partners Portal.                          |
+| 400 `company_not_verified` on `link` / `sub_link`   | Identity not verified                                                   | Partner completes ID verification in the Partners Portal.                |
 | "`type` is required for action=…"                   | Marketplace call without a segment                                      | Ask which segment, or use `partner` / `merchant`.                        |
 | "`link_id` / `program_id` / `store_id` is required" | Missing id                                                              | Get it from the matching `list` / `programs` / `stores` result.          |
 | 404 on a link                                       | Not one of this partner's links                                         | Re-list; never assume another partner's id.                              |

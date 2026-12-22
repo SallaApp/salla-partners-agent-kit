@@ -125,7 +125,8 @@ salla_affiliate_link_create action=renewal_coupon link_id=<plan link id>
 ```
 
 - **`link`** joins the program and returns the partner's tracking link. It needs a **verified
-  identity** (ID verification in the Portal); a 403 here is usually that, not the role.
+  identity** (ID verification in the Portal); without it the call returns 400
+  `company_not_verified`. A 403 is the role, as in Step 1.
 - **`sub_link`** makes a personal link under one of the partner's **parent** links, for one
   person: `name` (3–100 chars) and `email` are both required.
 - **`renewal_coupon`** creates this month's renewal coupon for a **plan** link that carries a
@@ -155,7 +156,7 @@ Read freely. Mark read **only when the partner asks** — it changes what they s
 | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | "Affiliate work is part of building an app." (Step 1)                     | The partner is acting as a marketer, not an app developer. Auth mode, webhooks, App Settings and `app_publish` have nothing to do with it. Stay on this skill. |
 | "The merchant wants to start an affiliate program — use these tools."     | These tools act on the **marketer's** account. A merchant's own program is managed from the merchant dashboard.                                                |
-| "It's a 403 — the session expired." (Step 1)                              | 403 is the role missing `manage-affiliates`, or, on `link`, an unverified identity. Reconnecting changes nothing; 401 is the expired session.                  |
+| "It's a 403 — the session expired." (Step 1)                              | 403 is the role missing `manage-affiliates`. Reconnecting changes nothing; 401 is the expired session.                                                         |
 | "Their earnings are about X SAR." (Step 2)                                | Numbers come only from `stats` in this session, with `last_sync_time`. An estimate or a figure from earlier in the chat misleads.                              |
 | "I'll tell them their balance / when they get paid." (Step 2)             | There is no balance or payout API. Say so and point to the Partners Portal.                                                                                    |
 | "This program pays well, I remember." (Step 4)                            | Commission terms change. Read the program with `action=program` before recommending it.                                                                        |

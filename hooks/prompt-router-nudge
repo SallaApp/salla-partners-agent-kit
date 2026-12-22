@@ -25,7 +25,7 @@ prompt=$(printf '%s' "$payload" \
 [ -z "$prompt" ] && prompt="$payload"
 
 # Tight Salla-intent regex (mirrors session-start-context.md keywords). No match → quiet.
-SALLA_RE='salla|merchant|storefront|salla_themes|salla_affiliate|affiliate[ _-]?(links?|marketing|marketers?|programs?|commissions?|earnings?|orders?)|twilight[ ._-]?(theme|json|cli|bundle)|app[ _-]?function|snippet|webhook|partners?[ _-]?portal|embedded|oauth|addon|shipping[ _-]?app|private[ _-]?app|publish[ ]?(app|listing)?'
+SALLA_RE='salla|merchant|storefront|salla_themes|salla_affiliate|affiliate[ _-]?(links?|marketing|marketers?|programs?|commissions?|earnings?|orders?|stats|statistics|notifications?)|twilight[ ._-]?(theme|json|cli|bundle)|app[ _-]?function|snippet|webhook|partners?[ _-]?portal|embedded|oauth|addon|shipping[ _-]?app|private[ _-]?app|publish[ ]?(app|listing)?'
 printf '%s' "$prompt" | grep -Eiq "$SALLA_RE" || emit_noop
 
 # Which product? A Twilight theme is not an app, so its prompts go straight to
@@ -41,9 +41,14 @@ printf '%s' "$prompt" | grep -Eiq "$SALLA_RE" || emit_noop
 THEME_STRONG_RE='salla_themes|twilight[ ._-]?(json|cli|bundle)'
 THEME_MEDIUM_RE='(twilight|salla|storefront)[ _-]?themes?'
 AFFILIATE_STRONG_RE='salla_affiliate'
-AFFILIATE_MEDIUM_RE='affiliate[ _-]?(links?|marketing|marketers?|programs?|commissions?|earnings?|orders?)'
+AFFILIATE_MEDIUM_RE='affiliate[ _-]?(links?|marketing|marketers?|programs?|commissions?|earnings?|orders?|stats|statistics|notifications?)'
+AFFILIATE_APP_PROGRAMS_RE='affiliate[ _-]?programs?[ ]+for[ ]+(salla[ ]+)?apps?([^a-z]|$)'
 APP_ARTIFACT_RE='(^|[^a-z])(apps?|snippets?|widgets?|embedded|webhooks?|addons?)([^a-z]|$)'
 has() { printf '%s' "$prompt" | grep -Eiq "$1"; }
+names_app_artifact() {
+  printf '%s' "$prompt" | tr '[:upper:]' '[:lower:]' \
+    | sed -E "s/${AFFILIATE_APP_PROGRAMS_RE}/ /g" | grep -Eiq "$APP_ARTIFACT_RE"
+}
 SKILL='salla-app-expert'
 if has "$THEME_STRONG_RE"; then
   SKILL='salla-theme-builder'
@@ -51,7 +56,7 @@ elif has "$AFFILIATE_STRONG_RE"; then
   SKILL='salla-affiliate-marketing'
 elif has "$THEME_MEDIUM_RE" && ! has "$APP_ARTIFACT_RE"; then
   SKILL='salla-theme-builder'
-elif has "$AFFILIATE_MEDIUM_RE" && ! has "$APP_ARTIFACT_RE"; then
+elif has "$AFFILIATE_MEDIUM_RE" && ! names_app_artifact; then
   SKILL='salla-affiliate-marketing'
 fi
 

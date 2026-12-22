@@ -50,6 +50,21 @@ test('affiliate phrases that name an app stay with the app expert', () => {
   assert.equal(routedSkill('build an affiliate marketing app for merchants'), 'salla-app-expert');
 });
 
+test('affiliate stats and notifications route to the affiliate skill', () => {
+  assert.equal(routedSkill('show my affiliate stats'), 'salla-affiliate-marketing');
+  assert.equal(routedSkill('mark my affiliate notifications read'), 'salla-affiliate-marketing');
+});
+
+test('looking for affiliate programs for apps is affiliate work', () => {
+  assert.equal(routedSkill('find affiliate programs for apps I can promote'), 'salla-affiliate-marketing');
+  assert.equal(routedSkill('Find Affiliate Programs for Salla apps'), 'salla-affiliate-marketing');
+});
+
+test('building an app about affiliate programs for apps stays with the app expert', () => {
+  assert.equal(routedSkill('build an app that lists affiliate programs for apps'), 'salla-app-expert');
+  assert.equal(routedSkill('build an affiliate notifications widget'), 'salla-app-expert');
+});
+
 test('the router uses the Cursor output format under Cursor', () => {
   const out = runHook('prompt-router-nudge', { prompt: 'show my affiliate earnings' }, { cursor: true });
   assert.deepEqual(out, { additional_context: 'Load the /salla-affiliate-marketing skill.' });

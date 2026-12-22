@@ -91,8 +91,8 @@ salla_affiliate_marketplace action=promoted_stores keyword="…"
 - `stores_summary` is the stores that bought through one link, grouped by commission status.
   `promoted_stores` is every store the partner already promotes, with orders, sales, commission
   and visits per store — the quickest answer to "which stores work best for me?".
-- `get`, `orders` and `stores_summary` take **parent** links only; a sub-link in `list` belongs to
-  the person it was made for and returns 404 there.
+- `get`, `orders` and `stores_summary` take any `link_id` from `list`, parent or sub-link; each
+  answers for that one link only.
 - Page with `page` / `page_size` (max 100) and say when a result is one page of a larger total.
 
 **Gate:** "Each `link_id` I used came from a `list` result, and I said when results were paged?"

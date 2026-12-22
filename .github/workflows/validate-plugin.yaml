@@ -46,3 +46,5 @@ jobs:
       - name: No symlinks (Codex/Cursor install safety)
         run: sh scripts/check-no-symlinks.sh
       - run: node scripts/validate-structure.mjs
+      - name: PreToolUse hook maps each Salla tool to its skill
+        run: bash scripts/test-pretool-skill-inject.sh

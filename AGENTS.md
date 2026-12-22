@@ -120,6 +120,8 @@ An app listing's "App Theme" / "App Impact" category is app publication, not a T
     (session, tool); no-op on any non-Salla tool. For `salla_snippets` `create`/`update`
     specifically, it also content-sniffs the payload for HTML tags or a `{{namespace.key}}`
     token and, if found, points at `salla-snippets-migration` instead of `salla-snippets`.
+    `scripts/test-pretool-skill-inject.sh` (`npm run test:hooks`, run in CI) tests every mapping —
+    add a row there when you map a new tool.
 - **No `.cursor/skills` or `.github/skills` symlinks** — tracked in-tree symlinks crash the
   Codex/Cursor installers (`fs.cp` → `ERR_FS_CP_EINVAL`). CI enforces this via
   `scripts/check-no-symlinks.sh`; skills live only in `.agents/skills/`.

@@ -30,6 +30,9 @@ This is a gate — missing any one leaves a stale placeholder somewhere that fai
 | Every env var         | any `*_URL` / `BASE_URL` / `APP_URL` / OAuth redirect host in Vercel + local |
 | OAuth redirect URL    | `salla_apps action=connect` `redirect_urls` (if it embeds the host)          |
 
+`salla_apps action=connect`, and `action=update` with a redirect URL, return a preview first.
+Repeat the call with `confirm: true` after the partner agrees, or the old URL stays.
+
 ## Read back each one
 
 After updating, confirm with the matching `get`/`list`:

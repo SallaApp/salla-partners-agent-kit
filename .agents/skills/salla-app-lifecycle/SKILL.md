@@ -85,11 +85,13 @@ arrive the moment a `webhook_url` is set. There is **no subscribe call**; the on
 to configure the receiver with the Partners MCP:
 
 1. Configure the receiver: `salla_apps action=connect`, `app_id`, `webhook_url`,
-   `webhook_security_strategy: "signature"`. `connect` doesn't mint the signing secret —
-   create/rotate it in the Partner Portal (`https://portal.salla.partners/apps/{app_id}`) and
-   read the current value via `salla_apps action=get` (the `webhook_secret` field) before
-   deploy. Store it in a secret manager/KMS (never in source or logs) — secure storage and
-   HMAC verification are owned by **salla-webhooks**.
+   `webhook_security_strategy: "signature"`. The first call is a preview that changes nothing:
+   show it to the partner, then repeat it with `confirm: true` after they agree. `connect`
+   doesn't mint or return the signing secret — the developer creates/rotates and copies it in the
+   Partner Portal (`https://portal.salla.partners/apps/{app_id}`, **Webhook Secret Key**) before
+   deploy, and `webhook_secret_last4` from `salla_apps action=get` confirms it is the current
+   one. Store it in a secret manager/KMS (never in source, logs or this chat) — secure storage
+   and HMAC verification are owned by **salla-webhooks**.
 2. That's it for delivery: `app.installed`, `app.store.authorize`, `app.updated`,
    `app.uninstalled`, `app.trial.*`, `app.subscription.*`, and `app.settings.updated` now flow
    to that URL automatically. (`salla_events action=subscribe` is for store events — `order.*`,

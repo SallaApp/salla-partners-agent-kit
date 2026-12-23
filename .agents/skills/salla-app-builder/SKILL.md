@@ -195,18 +195,30 @@ app's valid scope slugs and current selection:
      `app.store.authorize`) are checked, so list the IP or network of every server that
      calls the API with that token.
 
-   Partial failures come back under `_partial` — re-apply only the failed pieces.
+3. **The first call is a preview.** Without `confirm: true`, `connect` returns `changes`
+   (current and new values) and a `_note`, and writes nothing. Show both to the partner, then
+   repeat the same call with `confirm: true` only after they agree. The same applies to
+   `salla_apps action=update` with `redirect_urls` or `easy_redirect_url`.
+   - `scopes` replaces the whole map: a scope you leave out is removed.
+   - `webhook_headers` only **adds** headers. The stored ones stay and are still sent, also to
+     a new `webhook_url`. Remove old ones in the Portal (**Custom Headers**) before you confirm.
+
+   Partial failures of the confirmed call come back under `_partial` — re-apply only the
+   failed pieces.
 
 `connect` does **not** mint or rotate the webhook signing secret. Create or rotate it in the
 Partner Portal (`https://portal.salla.partners/apps/{app_id}`); rotating there invalidates the
-old value. Read the current secret with `salla_apps action=get` (the `webhook_secret` field)
-and store it in a secret manager (never in source/repo); it verifies the HMAC-SHA256 signature
-on every webhook. Read it live right before deploy — never reuse one carried across sessions.
+old value. The MCP never returns the secret. The developer copies it from that page
+(**Webhook Secret Key**) into a secret manager (never in source/repo or this chat) and compares
+its last 4 characters with `webhook_secret_last4` from `salla_apps action=get`; it verifies the
+HMAC-SHA256 signature on every webhook. Check it right before deploy — never reuse one carried
+across sessions.
 Signature verification + idempotency → **`salla-webhooks`** skill. Token handling
 (Easy vs Custom mode, storage, refresh) → **`salla-app-auth`** skill. (Route, don't
 reimplement here.)
 
-**Gate:** "Scopes + redirect + webhook applied (no `_partial`), and a read-back
+**Gate:** "The partner saw the preview and agreed before `confirm: true`; scopes + redirect +
+webhook applied (no `_partial`), and a read-back
 (`salla_scopes action=get` / `salla_apps action=get`) confirms the scopes, redirect, and
 webhook URL actually stuck (Grounding rule 2), and at least one IP or network is set. The webhook URL is the live deployed domain
 (Grounding rule 1), returning 200, with the secret stored?"

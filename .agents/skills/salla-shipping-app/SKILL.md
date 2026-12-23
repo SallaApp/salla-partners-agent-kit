@@ -106,10 +106,13 @@ slugs from `salla_apps action=get` — there is no scope-catalog reference endpo
   required, and don't request broad scopes you won't use.
 - `redirect_urls`, `webhook_url`, `webhook_security_strategy: "signature"`
 
-The webhook signing secret isn't minted by `connect` — create/rotate it in the Partner Portal
-(`https://portal.salla.partners/apps/{app_id}`) and read the current value with
-`salla_apps action=get` (the `webhook_secret` field) before deploy; store it for HMAC
-verification.
+The first call is a preview that changes nothing. Show it to the partner, then repeat it with
+`confirm: true` after they agree.
+
+The webhook signing secret isn't minted or returned by the MCP — the developer creates/rotates
+and copies it in the Partner Portal (`https://portal.salla.partners/apps/{app_id}`, **Webhook
+Secret Key**) before deploy, stores it for HMAC verification, and compares its last 4 characters
+with `webhook_secret_last4` from `salla_apps action=get`.
 
 OAuth, token storage/refresh, and the per-merchant refresh lock → **`salla-app-auth`**.
 Webhook signature verification (verify `X-Salla-Signature` against the raw body, reject

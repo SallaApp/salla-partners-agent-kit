@@ -27,6 +27,13 @@ versions the **skill content as a whole** — the `version` field in `package.js
   "affiliate link" or "affiliate earnings", unless the prompt names an app artifact) and the
   PreToolUse map (`salla_affiliate_*` → `salla-affiliate-marketing`). Hermes lists the skill.
 
+## [1.0.34] — 2026-12-24
+
+### Changed
+
+- **At most 20 search terms per publication.** `salla-publication-consistency` now states the limit
+  for `search_terms` (`basic_information`); a longer list is rejected with a 422.
+
 ## [1.0.33] — 2026-12-23
 
 ### Changed

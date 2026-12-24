@@ -135,7 +135,8 @@ the partner when merchants will see the change: `after_approval` → follow `_re
 or withdraw an in-review one that lacks the change); `now` → it's live; `no_live_stores_yet` → only
 demo stores exist; `unknown` → say you couldn't check. Never call a change live for merchants when
 `live_stores` is `after_approval`. `_reaches.live_now` lists instant fields of a mixed `connect` that
-already hit every merchant — warn before changing them on a live app. `demo_stores: after_deploy`
+already hit every merchant — warn before changing them on a live app. A `connect` preview (no
+`confirm: true`) wrote nothing, so it has no `_reaches`. `demo_stores: after_deploy`
 (App Functions) means poll `deploy_status` before testing on a demo store.
 
 ## Perform actions with the Salla Partners MCP

@@ -20,8 +20,9 @@ webhook configs a public app can have:
 (`signature` \| `token` \| `none`), `subscribed_events` (slugs; app events auto-deliver) and
 `webhook_header_keys` (keys only). The other two add `differs_from_development` — the field names
 that differ: `webhook_url`, `webhook_security_strategy`, `webhook_secret`, `subscribed_events`,
-`webhook_headers`. OAuth scopes are `get.scopes`; the secret is `salla_apps action=get` →
-`app.webhook_secret`.
+`webhook_headers`. OAuth scopes are `get.scopes`. No tool returns the secret or header values:
+`salla_apps action=get` → `app.webhook_secret_last4` is the end of the current secret, to compare
+with the value deployed from the Portal.
 
 **Relay `webhook_config.note`.** It already says, in plain words, what demo stores, live stores and
 any publication in review get, and what to do. When you report webhooks, name the state you mean —
@@ -45,11 +46,11 @@ unavailable, say the webhooks **couldn't be checked**. Never report them as miss
 - `approved.not_compared` lists fields this response doesn't carry for the approved row (events and
   headers when a newer publication exists). Changes to them also need approval — say so; don't claim
   they match.
-- `approved.webhook_secret` (present only when the secret was created/rotated after the last
-  approval) is what live stores still sign with. The partner's server must accept **both** it and the
-  current secret until the new publication is approved — dropping it rejects every live-store
-  delivery (401). Set it as `SALLA_WEBHOOK_SECRET_PREVIOUS` (**salla-webhooks** secret-sync gate);
-  never print either secret.
+- `approved.webhook_secret_last4` (present only when the secret was created/rotated after the last
+  approval) is the end of the secret live stores still sign with. The partner's server must accept
+  **both** that secret and the current one until the new publication is approved — dropping it rejects
+  every live-store delivery (401). It is the value the server used before the rotation: keep it as
+  `SALLA_WEBHOOK_SECRET_PREVIOUS` (**salla-webhooks** secret-sync gate); never print either secret.
 - `approved.differs_from_development` includes `webhook_security_strategy` → live stores still sign
   with the approved strategy: the server must verify both strategies until approval
   (**salla-webhooks** Step 3 — branch on `X-Salla-Security-Strategy`).
@@ -65,13 +66,13 @@ unavailable, say the webhooks **couldn't be checked**. Never report them as miss
 
 ### At each step
 
-| Step                                 | Tell the partner                                                                                     |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `connect` / `salla_events subscribe` | relay `_reaches`: demo stores now; `live_stores` + `next_step` say when merchants get it.            |
-| `app_publish get` (resume / review)  | the three states from `webhook_config`, before changing anything.                                    |
-| `app_publish validate`               | what this draft will ship (development) next to what live stores use now (`approved`).               |
-| before `send_publish_request`        | confirm the development webhook config is the one to ship — it's what submit snapshots.              |
-| after `send_publish_request`         | live stores switch on approval; keep accepting `approved.webhook_secret` until then if it's present. |
+| Step                                 | Tell the partner                                                                                                          |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `connect` / `salla_events subscribe` | relay `_reaches`: demo stores now; `live_stores` + `next_step` say when merchants get it.                                 |
+| `app_publish get` (resume / review)  | the three states from `webhook_config`, before changing anything.                                                         |
+| `app_publish validate`               | what this draft will ship (development) next to what live stores use now (`approved`).                                    |
+| before `send_publish_request`        | confirm the development webhook config is the one to ship — it's what submit snapshots.                                   |
+| after `send_publish_request`         | live stores switch on approval; keep accepting the older secret until then if `approved.webhook_secret_last4` is present. |
 
 ## Submission schema
 
@@ -81,7 +82,7 @@ Not submitted via `app_publish`. Use the owning tools:
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | Scopes (minimum needed)      | `salla_scopes action=set` → **salla-app-auth**                                                                             |
 | Webhook url/strategy/headers | `salla_apps action=connect` → **salla-webhooks**                                                                           |
-| Webhook secret               | create/rotate in the Portal; read via `salla_apps action=get`                                                              |
+| Webhook secret               | create/rotate and copy in the Portal; `salla_apps action=get` shows its last 4 characters                                  |
 | Store-event subscriptions    | `salla_events action=subscribe` (store events only — `order.*`, `product.*`; app events auto-deliver to the `webhook_url`) |
 
 ## How to submit

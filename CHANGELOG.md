@@ -27,6 +27,24 @@ versions the **skill content as a whole** — the `version` field in `package.js
   "affiliate link" or "affiliate earnings", unless the prompt names an app artifact) and the
   PreToolUse map (`salla_affiliate_*` → `salla-affiliate-marketing`). Hermes lists the skill.
 
+## [1.0.33] — 2026-12-23
+
+### Changed
+
+- **The webhook secret is copied from the Portal, not read through the MCP.** `salla_apps`,
+  `app_publish` and `salla_private_apps` now return `webhook_secret_last4` and webhook header names
+  only. `salla-webhooks`, `salla-app-auth`, `salla-app-builder`, `salla-app-lifecycle`,
+  `salla-shipping-app`, `salla-publication-consistency` and the expert agent tell the developer to
+  copy the secret in the Portal and compare the last 4 characters. Before rotating the secret of a
+  published app, keep the old one as `SALLA_WEBHOOK_SECRET_PREVIOUS`: it can't be read back later.
+- **`salla_apps action=connect` is a preview until `confirm: true`.** So is `action=update` with
+  `redirect_urls` or `easy_redirect_url`. The skills show the preview to the partner first and
+  confirm only after they agree.
+- **`webhook_headers` adds headers.** The stored ones stay and are still sent, also to a new
+  `webhook_url`; old ones are removed in the Portal.
+
+Needs the Partners MCP with cf-partners-mcp#96.
+
 ## [1.0.32] — 2026-12-20
 
 ### Added

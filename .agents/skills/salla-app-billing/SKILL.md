@@ -126,7 +126,7 @@ for any `app.*` event. The one action here is to set the receiver:
 
 - `salla_apps action=connect`, `app_id`, `webhook_url`,
   `webhook_security_strategy: "signature"` — point app events at your handler (→
-  salla-app-lifecycle Step 1 for the full connect + secret-sync recipe).
+  salla-app-lifecycle Step 1 for the full connect recipe: preview, `confirm: true`, secret sync).
 
 `salla_events action=subscribe` is **only** for non-app (store) events — `order.*`,
 `product.*`, `customer.*`, `cart.*`, store-side `shipment.*` — that the app wants to react

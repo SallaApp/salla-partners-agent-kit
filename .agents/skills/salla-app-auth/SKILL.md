@@ -100,19 +100,24 @@ Set up the OAuth + webhook config that makes tokens flow. Do this with the Partn
 
    (Set trusted IPs or networks here too — Part: Access policy below.)
 
+   The first call is a **preview** that changes nothing. Show the partner its current and new
+   values, then repeat the call with `confirm: true` only after they agree
+   (→ [salla-app-builder](../salla-app-builder/SKILL.md) Step 2).
+
    **Gate:** "Access policy: current lists read with `salla_apps action=get`, each list sent
    whole, at least one IP or network remains, `trusted_asn` + `allowed_countries` in one call,
    saved lists confirmed in the
    result's `access_policy` when present (an IP-only account returns none: there the save
    succeeded when `_partial` has no `trusted_ips` entry)?"
 
-   > **The MCP never mints or rotates the signing secret — read it live before deploying.**
+   > **The MCP never mints, rotates or returns the signing secret — copy it from the Portal before deploying.**
    > `connect` does not touch the webhook signing secret. Create or rotate it **manually in
    > the Partner Portal** at `https://portal.salla.partners/apps/{app_id}` — give the user a
    > ready link with the app's **real id** (e.g. `https://portal.salla.partners/apps/1234567`),
-   > not the `{app_id}` placeholder. Rotating there invalidates the old value. The MCP is read-only for it: before any deploy, read the
-   > **current** secret with `salla_apps action=get` (the `webhook_secret` field) and set that
-   > exact value as the verification env var. Never trust a secret remembered from an earlier
+   > not the `{app_id}` placeholder. Rotating there invalidates the old value. Before any deploy, the
+   > developer copies the **current** value from that page (**Webhook Secret Key**) into the
+   > verification env var, never into this chat, and compares its last 4 characters with
+   > `webhook_secret_last4` from `salla_apps action=get`. Never trust a secret remembered from an earlier
    > session or before a context compaction — if it was rotated in the Portal it's stale, every
    > `X-Salla-Signature` check fails, and tokens never land.
    > (Signature verification itself → [salla-webhooks](../salla-webhooks/SKILL.md).)
@@ -136,9 +141,9 @@ Mode** → `redirect_urls` = the app's `easy_redirect_url` (prod:
 call; without a `webhook_url` the event has nowhere to land and tokens never arrive);
 **Custom Mode** → your own callback URL?"
 
-**Gate:** "Before deploy: read the **current** `webhook_secret` via `salla_apps action=get`
-and set that exact value in the verification env — not a secret carried from an earlier
-session (it may have rotated)?"
+**Gate:** "Before deploy: the verification env holds the **current** secret copied from the
+Portal, and its last 4 characters match `webhook_secret_last4` from `salla_apps action=get` —
+not a secret carried from an earlier session (it may have rotated)?"
 
 ---
 
@@ -286,20 +291,21 @@ const storeId = String(merchantId);
 Thoughts that feel reasonable in isolation but break a production Salla app. If you catch
 yourself thinking one of these, stop and re-read the named step.
 
-| Tempting thought                                                         | Why it's wrong                                                                                                                                                                                                                                                                    |
-| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| "I know OAuth — I'll just build the `/callback` flow."                   | That's Custom Mode. Shipping it in a published app without a justified use case can be **rejected at review**. Default to Easy Mode (Step 1).                                                                                                                                     |
-| "The per-merchant refresh mutex is overkill."                            | Single-use refresh tokens: a parallel double-use invalidates the whole token chain and the **merchant must reinstall**. Non-negotiable (Step 5).                                                                                                                                  |
-| "I'll add the distributed lock later / skip it in dev."                  | Dev habits ship to prod, and the race only shows up under real concurrency — i.e. in production, on a real merchant. Add it once, now (Step 5).                                                                                                                                   |
-| "Refresh succeeded — I'll save the new access token."                    | You must save **both** new tokens. The old refresh token is already dead; drop the new one and the next refresh fails (Step 5).                                                                                                                                                   |
-| "`offline_access` is just another resource scope."                       | It's an OAuth token scope and goes only in the authorize URL, never the `connect` map. Omit it and **no refresh token is issued** (Step 4).                                                                                                                                       |
-| "`expires` is how many seconds the token lasts."                         | It's an absolute Unix timestamp. Treating it as a duration sets expiry decades out and the token silently dies (Step 4).                                                                                                                                                          |
-| "I'll stash the token in `/tmp` (or a module variable) for now."         | On serverless the filesystem and memory are wiped on every cold start — the token vanishes and the next call **403s, so the merchant looks uninstalled**. Persist to a real DB keyed by `merchant` from commit one (Step 3).                                                      |
-| "I'll re-run `connect` to (re)mint the webhook secret before deploying." | `connect` never mints or rotates the signing secret — the MCP is read-only for it. Create/rotate it in the Portal (`https://portal.salla.partners/apps/{app_id}`); before deploy read the current `webhook_secret` via `salla_apps action=get` and use that exact value (Step 2). |
-| "I'll reuse the webhook secret I noted earlier."                         | Rotating the secret in the Portal invalidates the old value, so a secret remembered from a past session or before a compaction may be stale → all verification fails. Read it live via `salla_apps action=get` before deploy (Step 2).                                            |
-| "Tokens in logs are fine for debugging."                                 | Access/refresh tokens and the client secret are secrets — encrypt at rest, never log them (Step 3).                                                                                                                                                                               |
-| "I'll clear the IPs with `[]` and add networks later."                   | Refused and nothing is saved; send the replacement entries in the same call (Step 2).                                                                                                                                                                                             |
-| "I'll just send the new IP."                                             | A list you send replaces the stored one for every merchant at once, so a partial list locks the app's other servers out. Read the current lists with `salla_apps action=get` and send each list whole (Step 2).                                                                   |
+| Tempting thought                                                         | Why it's wrong                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "I know OAuth — I'll just build the `/callback` flow."                   | That's Custom Mode. Shipping it in a published app without a justified use case can be **rejected at review**. Default to Easy Mode (Step 1).                                                                                                            |
+| "The per-merchant refresh mutex is overkill."                            | Single-use refresh tokens: a parallel double-use invalidates the whole token chain and the **merchant must reinstall**. Non-negotiable (Step 5).                                                                                                         |
+| "I'll add the distributed lock later / skip it in dev."                  | Dev habits ship to prod, and the race only shows up under real concurrency — i.e. in production, on a real merchant. Add it once, now (Step 5).                                                                                                          |
+| "Refresh succeeded — I'll save the new access token."                    | You must save **both** new tokens. The old refresh token is already dead; drop the new one and the next refresh fails (Step 5).                                                                                                                          |
+| "`offline_access` is just another resource scope."                       | It's an OAuth token scope and goes only in the authorize URL, never the `connect` map. Omit it and **no refresh token is issued** (Step 4).                                                                                                              |
+| "`expires` is how many seconds the token lasts."                         | It's an absolute Unix timestamp. Treating it as a duration sets expiry decades out and the token silently dies (Step 4).                                                                                                                                 |
+| "I'll stash the token in `/tmp` (or a module variable) for now."         | On serverless the filesystem and memory are wiped on every cold start — the token vanishes and the next call **403s, so the merchant looks uninstalled**. Persist to a real DB keyed by `merchant` from commit one (Step 3).                             |
+| "`connect` returned my values, so the config is saved."                  | Without `confirm: true` it is only a preview (`confirm_required`) and nothing was written. Show it to the partner, then confirm (Step 2).                                                                                                                |
+| "I'll re-run `connect` to (re)mint the webhook secret before deploying." | `connect` never mints or rotates the signing secret — the MCP never returns it either. Create/rotate and copy it in the Portal (`https://portal.salla.partners/apps/{app_id}`), then check `webhook_secret_last4` from `salla_apps action=get` (Step 2). |
+| "I'll reuse the webhook secret I noted earlier."                         | Rotating the secret in the Portal invalidates the old value, so a secret remembered from a past session or before a compaction may be stale → all verification fails. Compare its last 4 characters with `webhook_secret_last4` before deploy (Step 2).  |
+| "Tokens in logs are fine for debugging."                                 | Access/refresh tokens and the client secret are secrets — encrypt at rest, never log them (Step 3).                                                                                                                                                      |
+| "I'll clear the IPs with `[]` and add networks later."                   | Refused and nothing is saved; send the replacement entries in the same call (Step 2).                                                                                                                                                                    |
+| "I'll just send the new IP."                                             | A list you send replaces the stored one for every merchant at once, so a partial list locks the app's other servers out. Read the current lists with `salla_apps action=get` and send each list whole (Step 2).                                          |
 
 ---
 

@@ -31,8 +31,9 @@ returns `can_publish`, `requires_citc`, and `can_have_free_plan`. Check them bef
    must upload a CITC certification on the account verification form before publishing (Saudi
    regulatory requirement) → **salla-communication-app**.
 4. **An access policy entry exists.** An IP or network shows in `salla_apps action=get`
-   (`trusted_ip` / `trusted_asn`); if not, set one with `salla_apps action=connect` before
-   validate. The first publication needs one; updates of a published app are not checked.
+   (`trusted_ip` / `trusted_asn`); if not, set one with `salla_apps action=connect`
+   (`confirm: true` after the partner agrees to the preview) before validate. The first
+   publication needs one; updates of a published app are not checked.
    App Functions' own Admin API calls (Salla adds the token) are not checked against the
    app's trusted IPs, so an app that only uses App Functions can set any trusted IP it
    controls; calls made with the app's OAuth access token (from `app.store.authorize`) are
@@ -170,7 +171,7 @@ readiness:
 | ------------------------------------------------------------------------- | ---------------------------------------------------- |
 | Listing content: `name`, `description`, `logo`, `screenshots`, `benefits` | `app_page_builder` → **salla-app-ui-builder**        |
 | OAuth scopes (request the minimum needed)                                 | `salla_scopes` → **salla-app-auth**                  |
-| Webhook url / signing secret / headers                                    | `salla_apps action=connect` → **salla-webhooks**     |
+| Webhook url / headers (signing secret: Portal)                            | `salla_apps action=connect` → **salla-webhooks**     |
 | Trusted IP or network (first publication)                                 | `salla_apps action=connect` → **salla-app-auth**     |
 | Store-event subscriptions (`order.*`, `product.*`, …)                     | `salla_events action=subscribe` → **salla-webhooks** |
 | Merchant settings FORM                                                    | `salla_settings` → **salla-app-settings**            |

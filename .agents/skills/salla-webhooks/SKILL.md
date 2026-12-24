@@ -117,6 +117,10 @@ is **only** for store events the app reacts to (`order.*`, `product.*`, …).
 1. Set the receiver: `salla_apps action=connect`, `app_id`, `webhook_url`,
    `webhook_security_strategy` (**required** — `signature` | `token` | `none`),
    optional `webhook_headers`. (The signing secret is created/rotated in the Portal, not here.)
+   - The first call is a **preview** that changes nothing. Show the partner the current and new
+     values, then repeat it with `confirm: true` after they agree.
+   - `webhook_headers` **adds** headers: the stored ones stay and are still sent, also to a new
+     `webhook_url`. Remove old ones in the Portal (**Custom Headers**) before you confirm.
    - Set the strategy **explicitly every time**. Omitting it is treated as **`none`** —
      Salla then delivers with **no `Authorization` header and no signature**, so there is
      nothing to verify and your guard silently passes everything (Red Flags).
@@ -124,18 +128,23 @@ is **only** for store events the app reacts to (`order.*`, `product.*`, …).
 
    > **Secret-sync gate:** the signing secret is created/rotated **in the Partner Portal**
    > (`https://portal.salla.partners/apps/{app_id}`, real id substituted), not by the MCP — a
-   > rotation invalidates the old value. **Immediately before deploying, read the live value with
-   > `salla_apps action=get` (the `webhook_secret` field)** — never reuse a secret from an
-   > earlier session or assume your local/env value still matches Salla's. Set that live value
-   > as `SALLA_WEBHOOK_SECRET` in **every** deployment environment (prod, staging, preview) and
-   > confirm **deployed env == Portal secret** before testing; a mismatch fails verification
-   > and returns **401 on every delivery**.
+   > rotation invalidates the old value. The MCP returns only `webhook_secret_last4`, never the
+   > secret. **Immediately before deploying, the developer copies the live value from that page**
+   > (the **Webhook Secret Key** field; its eye icon shows the value, **Regenerate** replaces it
+   > at once) into `SALLA_WEBHOOK_SECRET` in **every** deployment environment (prod, staging,
+   > preview), never into this chat. Never reuse a secret from an earlier session or assume your
+   > local/env value still matches Salla's: confirm **the last 4 characters of the deployed env
+   > == `webhook_secret_last4`** (`salla_apps action=get`) before testing; a mismatch fails
+   > verification and returns **401 on every delivery**.
    >
    > **Published public app:** if `salla_apps action=get` → `app.webhook_config.approved` has a
-   > `webhook_secret`, live stores still sign with it until the next approval. Set
-   > `SALLA_WEBHOOK_SECRET_PREVIOUS` to that value (read it live each time — it stays the approved
-   > value across further rotations) so verification accepts both (Step 5 example). Remove
-   > `_PREVIOUS` once the new publication is approved and `approved.webhook_secret` is gone
+   > `webhook_secret_last4`, live stores still sign with that older secret until the next approval.
+   > Set `SALLA_WEBHOOK_SECRET_PREVIOUS` to the secret with that ending (it stays the approved one
+   > across further rotations) so verification accepts both (Step 5 example). The MCP doesn't
+   > return it, so **before regenerating the secret in the Portal**, copy the deployed
+   > `SALLA_WEBHOOK_SECRET` to `_PREVIOUS` — unless `approved.webhook_secret_last4` is already
+   > present: then keep the `_PREVIOUS` you have. Remove `_PREVIOUS` once the new publication is
+   > approved and `approved.webhook_secret_last4` is gone
    > ([step-app-config](../salla-publication-consistency/references/step-app-config.md)).
 
 2. Subscribe to **store events** only (skip this if the app handles app events alone): list
@@ -201,8 +210,8 @@ config until a new publication is approved."
 ## Step 3 — Secure Every Delivery
 
 **Verify against the strategy you set on connect (Step 2) — the two strategies use _different_
-verification, and using the wrong one rejects (or admits) everything.** Read the live secret
-with `salla_apps action=get` first (Step 2 secret-sync gate). Keep `SALLA_WEBHOOK_SECRET` in
+verification, and using the wrong one rejects (or admits) everything.** Check the deployed
+secret against the Portal first (Step 2 secret-sync gate). Keep `SALLA_WEBHOOK_SECRET` in
 env only, out of logs. While a rotated secret awaits approval on a published app, a delivery is
 valid if it matches **either** `SALLA_WEBHOOK_SECRET` or `SALLA_WEBHOOK_SECRET_PREVIOUS` — for both
 strategies. Docs: https://docs.salla.dev/421119m0.md
@@ -294,7 +303,8 @@ Both strategies support additional headers (internal routing, gateway auth, mult
 ```
 
 Set via the Portal UI, the register/update API, or `salla_apps action=connect`
-`webhook_headers`. Use **standard header names** (e.g. `X-App-Source`, `X-Tenant-ID`) and
+`webhook_headers` (adds to the stored headers, never replaces them; `get` shows names, never
+values). Use **standard header names** (e.g. `X-App-Source`, `X-Tenant-ID`) and
 let the **Partners MCP validate** what's accepted.
 
 **Gate:** "Verification matches the strategy I set on connect (`token` → header equality,

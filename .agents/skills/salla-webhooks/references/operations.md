@@ -47,7 +47,8 @@ auth) live in `SKILL.md` Step 3. This is just where to set them by hand:
 - Partner Portal → **My Apps** → your App → **Webhooks/Notifications** → **Custom Headers**
   → **Add Custom Header** (or via `salla_apps action=connect` `webhook_headers`, or the
   register/update API `headers: [{ key, value }]`).
-- Edit/delete from the row's ⋯ menu.
+- Edit/delete from the row's ⋯ menu. `connect` only adds headers, so a wrong or old one is removed
+  here.
 
 ## Local development with the Salla CLI
 

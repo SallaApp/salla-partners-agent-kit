@@ -173,7 +173,8 @@ show — so the stored `id` is your only lookup key.
 ## Step 5 — Register the event and the webhook URL
 
 `salla_apps action=connect`, `app_id`, `webhook_url`, `webhook_security_strategy: "signature"`
-(required — → [salla-webhooks](../salla-webhooks/SKILL.md)); app events auto-deliver there — no
+(required — → [salla-webhooks](../salla-webhooks/SKILL.md)); repeat it with `confirm: true` after
+the partner agrees to the preview; app events auto-deliver there — no
 subscribe call. Handle `app.checkout.paid` next to `app.subscription.*` in the same endpoint.
 
 **Gate:** "salla_apps action=get shows webhook_url set, and the endpoint answers app.checkout.paid with 200?"

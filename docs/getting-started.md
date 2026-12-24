@@ -132,7 +132,7 @@ Agent:  → salla-app-builder skill
         2. salla_upload logo.png        → file id (optional for a private app)
         3. salla_apps create            → app_id
         4. salla_scopes get             → available scope slugs
-        5. salla_apps connect           → OAuth + webhook + secret
+        5. salla_apps connect           → OAuth + webhook (preview, then confirm)
         6. salla_events subscribe       → order.created, app.store.authorize, …
         Each step ends at a Gate — you confirm before continuing.
 ```

@@ -10,6 +10,13 @@ versions the **skill content as a whole** — the `version` field in `package.js
 `gemini-extension.json` moves together (the structural validator enforces this).
 `.claude-plugin/marketplace.json` carries no version field and is not bumped.
 
+## [1.0.34] — 2026-12-24
+
+### Changed
+
+- **At most 20 search terms per publication.** `salla-publication-consistency` now states the limit
+  for `search_terms` (`basic_information`); a longer list is rejected with a 422.
+
 ## [1.0.33] — 2026-12-23
 
 ### Changed

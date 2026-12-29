@@ -79,7 +79,8 @@ every host-level interaction instead of custom in-iframe UI:
   custom spinner).
 - Breadcrumbs → `embedded.ui.breadcrumbs.hide()` for focused/full-bleed flows;
   `embedded.ui.breadcrumbs.show()` to restore on exit. No in-iframe breadcrumb trail.
-- No sidebar, no in-iframe top navbar — content is full-width, filling the container.
+- No sidebar, no in-iframe top navbar — content fills the iframe up to the dashboard's 1400px
+  container (`max-width: 1400px`, never narrower).
 
 Call the SDK methods, never raw `postMessage`. Module reference →
 [`../salla-embedded-app/references/sdk-modules-guide.md`](../salla-embedded-app/references/sdk-modules-guide.md).

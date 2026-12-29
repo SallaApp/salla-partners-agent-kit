@@ -115,6 +115,9 @@ match the merchant's current theme. Ensure all elements stay legible in both mod
   --color-success: #00b259;
   --color-danger: #f5434a;
   --color-bg-main: #f8f8f8;
+  --color-surface: #ffffff;
+  --color-border: #ededed;
+  --color-text: #333333;
 }
 [data-theme="dark"] {
   --color-primary: #baefe3;
@@ -122,18 +125,45 @@ match the merchant's current theme. Ensure all elements stay legible in both mod
   --color-success: #00b259;
   --color-danger: #f5434a;
   --color-bg-main: #1d1e20;
+  --color-surface: #2a2b2d;
+  --color-border: #545454;
+  --color-text: #e6e6e6;
 }
 ```
+
+`surface` (cards), `border` and `text` are not in the official table; the values match the dashboard's.
 
 ---
 
 ## Typography
 
 Salla uses the **PingARLT** font family for a professional, readable experience across Arabic and
-English. There is no public token set to import — match the dashboard's weight and spacing with a
-clean sans-serif stack:
+English. Load the three official font files: naming the font without loading it shows a fallback font
+to the merchant, and the app review rejects that.
 
 ```css
+@font-face {
+  font-family: "PingARLT";
+  font-weight: 400;
+  font-display: swap;
+  src: url("https://cdn.salla.network/fonts/lib/pingarlt/PingARLT-Regular.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "PingARLT";
+  font-weight: 500;
+  font-display: swap;
+  src: url("https://cdn.salla.network/fonts/lib/pingarlt/PingARLT-Medium.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "PingARLT";
+  font-weight: 700;
+  font-display: swap;
+  src: url("https://cdn.salla.network/fonts/lib/pingarlt/PingARLT-Bold.woff2")
+    format("woff2");
+}
+
 body {
   font-family: "PingARLT", "IBM Plex Sans Arabic", system-ui, sans-serif;
   font-size: 14px;
@@ -185,7 +215,9 @@ layout — that creates a confusing "nested dashboard" effect that wastes space.
 - **No sidebar.** Use the dashboard's native app navigation.
 - **No top navbar / in-iframe breadcrumbs.** Use `embedded.page.setTitle()` and
   `embedded.nav.setAction()` instead; toggle host breadcrumbs with `embedded.ui.breadcrumbs`.
-- **Full width.** Let your content expand to fill the iframe container.
+- **Full width, up to 1400px.** Content fills the iframe up to the dashboard's 1400px container. A
+  narrower cap (960px, 1200px) or a wider layout doesn't line up with the dashboard, and the app
+  review rejects it.
 - **Good integration** uses native dashboard components and adheres to the dashboard theme/colors;
   **bad integration** adds its own chrome and off-brand colors.
 
@@ -209,11 +241,11 @@ layout — that creates a confusing "nested dashboard" effect that wastes space.
 ```css
 .app-page {
   min-height: 100vh;
-  background: var(--color-bg);
+  background: var(--color-bg-main);
   padding: 24px;
 }
 .app-content {
-  max-width: 960px;
+  max-width: 1400px;
   margin: 0 auto;
 }
 ```

@@ -33,8 +33,8 @@ Audit the current Salla app implementation end to end. Run every check below, re
 
 - `@salla.sa/embedded-sdk` initialised before any SDK call?
 - No Chrome (no custom nav bars, no external links that break the iframe)?
-- Auth token sourced from SDK (`salla.auth.token`), not stored locally?
-- Resizes handled via `salla.layout.onResize`?
+- Token read with `embedded.auth.getToken()`, sent to your backend, verified there with introspect, and not stored in the browser?
+- Content fills the iframe up to 1400px, with no narrower `max-width`? (`page.resize` and `page.autoResize` no longer do anything.)
 
 ## 5. Storefront snippets (if applicable)
 

@@ -60,6 +60,19 @@ test('looking for affiliate programs for apps is affiliate work', () => {
   assert.equal(routedSkill('Find Affiliate Programs for Salla apps'), 'salla-affiliate-marketing');
 });
 
+test('looking for theme programs to promote is affiliate work', () => {
+  assert.equal(routedSkill('find affiliate programs for Salla themes'), 'salla-affiliate-marketing');
+  assert.equal(routedSkill('promote this Twilight theme as an affiliate'), 'salla-affiliate-marketing');
+});
+
+test('building a theme that mentions affiliates stays with the theme skill', () => {
+  assert.equal(routedSkill('add an affiliate links section to my twilight theme'), 'salla-theme-builder');
+  assert.equal(
+    routedSkill('build a twilight theme that lists affiliate programs for salla themes'),
+    'salla-theme-builder'
+  );
+});
+
 test('building an app about affiliate programs for apps stays with the app expert', () => {
   assert.equal(routedSkill('build an app that lists affiliate programs for apps'), 'salla-app-expert');
   assert.equal(routedSkill('build an affiliate notifications widget'), 'salla-app-expert');

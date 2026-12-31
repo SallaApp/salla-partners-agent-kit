@@ -121,7 +121,7 @@ valid ranges before filtering on commission or price. Before recommending a prog
 salla_affiliate_link_create action=link program_id=<id>
 salla_affiliate_link_create action=sub_link link_id=<parent link id> name="…" email="…"
 salla_affiliate_links action=renewal_coupon link_id=<plan link id>
-salla_affiliate_link_create action=renewal_coupon link_id=<plan link id>
+salla_affiliate_link_create action=renewal_coupon link_id=<plan link id> confirm=true
 ```
 
 - **`link`** joins the program and returns the partner's tracking link. It needs a **verified
@@ -132,6 +132,8 @@ salla_affiliate_link_create action=renewal_coupon link_id=<plan link id>
 - **`renewal_coupon`** creates this month's renewal coupon for a **plan** link that carries a
   coupon: a real coupon in the store, once per link per month. Read it first with
   `salla_affiliate_links action=renewal_coupon`; "No active renewal coupon" means none exists yet.
+  Pass `confirm=true` only after the partner says yes; without it the tool sends nothing and
+  answers "Not created".
 - Both create calls return the link URL; share that URL, it carries the tracking code.
 - **Confirm, then create once.** Show the partner the program (or parent link) and, for a
   sub-link, the exact name and email. Run only after an explicit yes. After a timeout, run

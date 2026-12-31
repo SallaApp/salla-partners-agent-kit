@@ -43,20 +43,25 @@ THEME_MEDIUM_RE='(twilight|salla|storefront)[ _-]?themes?'
 AFFILIATE_STRONG_RE='salla_affiliate'
 AFFILIATE_MEDIUM_RE='affiliate[ _-]?(links?|marketing|marketers?|programs?|commissions?|earnings?|orders?|stats|statistics|notifications?)'
 AFFILIATE_APP_PROGRAMS_RE='affiliate[ _-]?programs?[ ]+for[ ]+(salla[ ]+)?apps?([^a-z]|$)'
+AFFILIATE_THEME_PROGRAMS_RE='affiliate[ _-]?programs?[ ]+for[ ]+((twilight|salla|storefront)[ _-]?)*themes?|promot(e|ing)[ ][^.]*themes?[ ][^.]*as[ ]+an?[ ]+affiliate'
 APP_ARTIFACT_RE='(^|[^a-z])(apps?|snippets?|widgets?|embedded|webhooks?|addons?)([^a-z]|$)'
 has() { printf '%s' "$prompt" | grep -Eiq "$1"; }
 names_app_artifact() {
   printf '%s' "$prompt" | tr '[:upper:]' '[:lower:]' \
     | sed -E "s/${AFFILIATE_APP_PROGRAMS_RE}/ /g" | grep -Eiq "$APP_ARTIFACT_RE"
 }
+names_theme() {
+  printf '%s' "$prompt" | tr '[:upper:]' '[:lower:]' \
+    | sed -E "s/${AFFILIATE_THEME_PROGRAMS_RE}/ /g" | grep -Eiq "$THEME_MEDIUM_RE"
+}
 SKILL='salla-app-expert'
 if has "$THEME_STRONG_RE"; then
   SKILL='salla-theme-builder'
 elif has "$AFFILIATE_STRONG_RE"; then
   SKILL='salla-affiliate-marketing'
-elif has "$THEME_MEDIUM_RE" && ! has "$APP_ARTIFACT_RE"; then
+elif names_theme && ! has "$APP_ARTIFACT_RE"; then
   SKILL='salla-theme-builder'
-elif has "$AFFILIATE_MEDIUM_RE" && ! names_app_artifact; then
+elif { has "$AFFILIATE_MEDIUM_RE" || has "$AFFILIATE_THEME_PROGRAMS_RE"; } && ! names_app_artifact; then
   SKILL='salla-affiliate-marketing'
 fi
 

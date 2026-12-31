@@ -72,7 +72,8 @@ Any argument may also take `locale` (`ar` / `en`) to localize labels.
 | "`link_id` / `program_id` / `store_id` is required" | Missing id                                                              | Get it from the matching `list` / `programs` / `stores` result.          |
 | 404 on a link                                       | Not one of this partner's links                                         | Re-list; never assume another partner's id.                              |
 | 422 on `sub_link`                                   | A field failed validation; the response names it                        | Fix that value; the parent must be a `parent` link from `list`.          |
-| 404 "No active renewal coupon"                      | No coupon this month (or it expired)                                    | Offer `salla_affiliate_link_create action=renewal_coupon`.               |
+| 404 "No active renewal coupon"                      | No coupon this month (or it expired)                                    | Offer to create one; after a yes, call it with `confirm=true`.           |
+| "Not created" on `renewal_coupon`                   | `confirm=true` was missing; nothing was sent                            | Ask the partner, then call again with `confirm=true`.                    |
 | 422 on `renewal_coupon`                             | Link not eligible (not a plan, no coupon, inactive) or already made     | Tell the partner the reason the response gives; do not retry.            |
 | 429                                                 | Rate limited                                                            | Wait, then retry once.                                                   |
 
@@ -82,5 +83,6 @@ Any argument may also take `locale` (`ar` / `en`) to localize labels.
   after any unclear failure before calling again.
 - `sub_link` creates a new personal link each time it succeeds; list first after any unclear
   failure.
-- `renewal_coupon` creates a real coupon in the store, once per link per month; read it first.
+- `renewal_coupon` creates a real coupon in the store, once per link per month; read it first,
+  and pass `confirm=true` only after the partner's yes.
 - `mark_read` with `all` marks every notification read and cannot be undone.

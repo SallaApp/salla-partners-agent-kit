@@ -18,10 +18,14 @@ versions the **skill content as a whole** — the `version` field in `package.js
   the page layout was capped at 960px; it now fills the dashboard's 1400px container. The sample
   used colours that were never defined, so the page had no background: it now uses
   `--color-bg-main`, and `--color-surface`, `--color-border` and `--color-text` have values for
-  light and dark mode. PingARLT is loaded from its official files, not only named.
+  light and dark mode. The colour is on `body`, with the browser's margin removed, and the dark page
+  background is the dashboard's `#222222`. PingARLT is loaded from its official files, not only named,
+  and the sample buttons use it and stay readable in dark mode.
 - **`/audit` names real SDK functions.** The embedded section pointed at `salla.auth.token` and
   `salla.layout.onResize`, which don't exist. It now checks `embedded.auth.getToken()` with
   verification on the backend, and the content width.
+- **The 1400px width is part of the UI check.** `salla-embedded-ui` asks for it in the Step 2 gate and
+  in the compliance report.
 
 ## [1.0.34] — 2026-12-24
 

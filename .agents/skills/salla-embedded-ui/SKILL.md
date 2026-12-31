@@ -86,7 +86,7 @@ Call the SDK methods, never raw `postMessage`. Module reference →
 [`../salla-embedded-app/references/sdk-modules-guide.md`](../salla-embedded-app/references/sdk-modules-guide.md).
 
 **Gate:** no custom sidebar/navbar/breadcrumbs/confirm/toast — every one routed through a `page`/`nav`/`ui`
-SDK method?
+SDK method — and content fills the iframe up to 1400px?
 
 ---
 

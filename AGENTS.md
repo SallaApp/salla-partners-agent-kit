@@ -4,8 +4,9 @@ Guidance for any AI agent working in (or installed from) this repository.
 
 ## What this is
 
-Skills for the products Salla partners build: **Salla apps** end to end — create, hook
-events, build UI, monetize, publish — **Twilight themes** and **ready stores** (separate products). Designed to
+Skills for the products Salla partners work with: **Salla apps** end to end — create, hook
+events, build UI, monetize, publish — **Twilight themes** and **ready stores** (separate
+products), and **affiliate marketing** (the partner as a marketer, also separate). Designed to
 pair with the **Salla Partners MCP** action tools (a private remote server — connect over HTTP per
 `docs/getting-started.md`).
 
@@ -16,7 +17,7 @@ skill before acting. On platforms that install the skills instead, the same rout
 lives in the `salla-app-expert` skill (and, on Claude Code, the `salla-app-expert`
 agent). One routing brain, three surfaces — keep them in sync.
 
-**First, pick the product.** Salla partners build three different things:
+**First, pick the product.** Salla partners work with four different things:
 
 - **Salla app** — reacts to store events: auth mode, webhooks / App Functions / snippets, App
   Settings, embedded UI, billing, the App Store listing (`app_publish`). → the app table below.
@@ -28,6 +29,11 @@ agent). One routing brain, three surfaces — keep them in sync.
   on the ready-stores marketplace (`salla_ready_stores`). It is **not an app and not a theme**:
   the MCP manages only the listing. → `salla-ready-store` directly; the app decisions and routes
   below don't apply.
+- **Affiliate marketing** — the partner acting as a **marketer**: earnings, commissions, affiliate
+  links and referral orders, finding a program to promote (`salla_affiliate_*`). It is **not an
+  app** and not a theme: no OAuth, no webhooks, no publication. → `salla-affiliate-marketing`
+  directly; the app decisions and routes below don't apply. A merchant running their own
+  affiliate program is the merchant dashboard, not this kit.
 
 An app listing's "App Theme" / "App Impact" category is app publication, not a Twilight theme →
 `salla-publication-consistency`.
@@ -99,12 +105,14 @@ An app listing's "App Theme" / "App Impact" category is app publication, not a T
   `SKILL.md`. The hooks:
   - **SessionStart** (`session-start` / `session-start-codex`) injects the routing rule
     in `hooks/session-start-context.md` so any Salla app task starts with
-    `salla-app-expert` before generic brainstorming/planning, and Twilight theme tasks go
-    straight to `salla-theme-builder`.
+    `salla-app-expert` before generic brainstorming/planning, Twilight theme tasks go
+    straight to `salla-theme-builder`, and affiliate marketing tasks go straight to
+    `salla-affiliate-marketing`.
   - **UserPromptSubmit** (`prompt-router-nudge`) — once per context window, on the first
     Salla-intent prompt, emits the same skill directive the Vercel hooks use
     (`You must run the Skill(salla-app-expert) tool.`; Cursor `Load the /salla-app-expert skill.`) —
-    or, for a Twilight theme prompt, the same directive for `salla-theme-builder`.
+    or, for a Twilight theme prompt, the same directive for `salla-theme-builder`, and for an
+    affiliate marketing prompt, for `salla-affiliate-marketing`.
     SessionStart clears the marker so it re-arms after a clear/compaction; else no-op.
   - **PreToolUse** (`pretool-skill-inject`, matcher `mcp__salla-partners__.*`) maps each Salla
     MCP tool to its owning skill and emits the same Vercel-style load directive

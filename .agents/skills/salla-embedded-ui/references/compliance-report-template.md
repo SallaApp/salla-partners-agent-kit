@@ -6,6 +6,7 @@ Output this table exactly, filled in from the Step 5 live screenshot, to the dev
 | -------------------------------------------- | ------- | ---- |
 | Theme / locale / dir from `embedded.init()`  | ✅ / ❌ |      |
 | No custom chrome (SDK modules only)          | ✅ / ❌ |      |
+| Content fills the iframe up to 1400px        | ✅ / ❌ |      |
 | Dashboard tokens + components (light + dark) | ✅ / ❌ |      |
 | RTL via logical properties, no overflow      | ✅ / ❌ |      |
 | Bilingual `ar`/`en` copy                     | ✅ / ❌ |      |

@@ -106,7 +106,7 @@ match the merchant's current theme. Ensure all elements stay legible in both mod
 | `secondary` | `166 70% 84%`  | `#baefe3` | Accent highlights in dark mode.     |
 | `success`   | `157 100% 34%` | `#00b259` | Standard success green.             |
 | `danger`    | `358 89% 64%`  | `#f5434a` | Standard error red.                 |
-| `bg-main`   | `220 5% 12%`   | `#1d1e20` | Dark surface background.            |
+| `bg-main`   | `0 0% 13%`     | `#222222` | Dark page background.               |
 
 ```css
 :root {
@@ -124,7 +124,7 @@ match the merchant's current theme. Ensure all elements stay legible in both mod
   --color-secondary: #baefe3;
   --color-success: #00b259;
   --color-danger: #f5434a;
-  --color-bg-main: #1d1e20;
+  --color-bg-main: #222222;
   --color-surface: #2a2b2d;
   --color-border: #545454;
   --color-text: #e6e6e6;
@@ -132,6 +132,7 @@ match the merchant's current theme. Ensure all elements stay legible in both mod
 ```
 
 `surface` (cards), `border` and `text` are not in the official table; the values match the dashboard's.
+The dark `bg-main` also follows the dashboard's page background, not the official table (`#1d1e20`).
 
 ---
 
@@ -239,9 +240,13 @@ layout — that creates a confusing "nested dashboard" effect that wastes space.
 ```
 
 ```css
-.app-page {
-  min-height: 100vh;
+body {
+  margin: 0;
   background: var(--color-bg-main);
+}
+.app-page {
+  box-sizing: border-box;
+  min-height: 100vh;
   padding: 24px;
 }
 .app-content {
@@ -289,7 +294,10 @@ Use native Salla UI toasts and confirms where possible. For inline buttons:
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
+  border: 1px solid transparent;
   border-radius: 6px;
+  color: inherit;
+  font-family: inherit;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -297,7 +305,7 @@ Use native Salla UI toasts and confirms where possible. For inline buttons:
 }
 .btn-primary {
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-bg-main);
 }
 .btn-secondary {
   background: var(--color-surface);
